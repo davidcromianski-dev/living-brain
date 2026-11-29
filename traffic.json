@@ -1,17 +1,17 @@
 {
   "repository": "davidcromianski-dev/living-brain",
-  "updated_at": "2026-11-28T15:37:28.152Z",
+  "updated_at": "2026-11-29T15:39:02.967Z",
   "summary": {
     "since": "2026-11-05",
-    "clones": 419,
-    "views": 72,
+    "clones": 424,
+    "views": 74,
     "stars": 3,
     "forks": 0,
     "last_14_days": {
-      "clones": 419,
-      "unique_cloners": 167,
-      "views": 72,
-      "unique_visitors": 6
+      "clones": 424,
+      "unique_cloners": 170,
+      "views": 74,
+      "unique_visitors": 7
     }
   },
   "daily": {
@@ -152,6 +152,12 @@
       "unique_cloners": 8,
       "views": 0,
       "unique_visitors": 0
+    },
+    "2026-11-28": {
+      "clones": 5,
+      "unique_cloners": 4,
+      "views": 2,
+      "unique_visitors": 1
     }
   },
   "snapshots": [
@@ -252,6 +258,16 @@
       "unique_cloners": 167,
       "views": 72,
       "unique_visitors": 6,
+      "stars": 3,
+      "forks": 0
+    },
+    {
+      "date": "2026-11-29",
+      "window_days": 14,
+      "clones": 424,
+      "unique_cloners": 170,
+      "views": 74,
+      "unique_visitors": 7,
       "stars": 3,
       "forks": 0
     }
