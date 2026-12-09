@@ -1,0 +1,155 @@
+#!/usr/bin/env bash
+# lb-check - does the documentation close the loop on what changed?
+#
+# Compares the working tree (commits since <base>, staged, unstaged and untracked files) with
+# <base> and reports, one line per finding, where the Living Brain loop was left open:
+#
+#   LB1  an area's wiki changed but its wiki/_changes.md did not
+#   LB2  a new _changes.md entry does not say where the change came from (**Source:**)
+#   LB3  an area's wiki changed but its llm-wiki did not
+#   LB4  an area's llm-wiki changed but its wiki did not (the wiki is the source of truth)
+#   LB5  code changed but no documentation did
+#   LB6  documentation changed without the living-brain:manager skill (needs --transcript)
+#
+# Usage: lb-check [--base <ref>] [--root <dir>] [--transcript <session.jsonl>]
+#   --base        commit to compare with (default: HEAD, i.e. uncommitted changes only).
+#                 In CI, pass the merge base, e.g. --base origin/main
+#   --root        project root (default: the git top level of the current directory)
+#   --transcript  Claude Code session transcript, enables LB6
+#
+# Exit status: 0 no findings, 1 findings, 2 usage or environment error.
+
+set -u
+
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=lib.sh
+. "$here/lib.sh"
+
+base=""
+root=""
+transcript=""
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --base) base=${2:-}; shift 2 ;;
+    --root) root=${2:-}; shift 2 ;;
+    --transcript) transcript=${2:-}; shift 2 ;;
+    -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "lb-check: unknown argument: $1" >&2; exit 2 ;;
+  esac
+done
+
+if [ -z "$root" ]; then
+  root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "lb-check: not inside a git repository" >&2; exit 2; }
+fi
+cd "$root" 2>/dev/null || { echo "lb-check: cannot enter $root" >&2; exit 2; }
+git rev-parse --git-dir >/dev/null 2>&1 || { echo "lb-check: $root is not a git repository" >&2; exit 2; }
+[ -n "$base" ] || base=HEAD
+git rev-parse --verify -q "$base^{commit}" >/dev/null || { echo "lb-check: unknown base: $base" >&2; exit 2; }
+
+docs=$(lb_docs_root "$root")
+prefix=${docs:+$docs/}
+
+# Paths that changed since <base>, both sides of a rename, plus untracked files.
+changed=$( { git -c core.quotepath=off diff --name-only --no-renames "$base" -- 2>/dev/null
+             git -c core.quotepath=off ls-files --others --exclude-standard 2>/dev/null; } | sort -u )
+
+wiki_areas=" "      # areas whose wiki/ changed (other than _changes.md)
+changes_areas=" "   # areas whose wiki/_changes.md changed
+llm_areas=" "       # areas whose llm-wiki/ changed
+docs_changed=0
+code_files=()
+
+while IFS= read -r path; do
+  [ -n "$path" ] || continue
+  case "$path" in .git/*|.claude/*|.living-brain.yml) continue ;; esac
+  if [ -n "$prefix" ]; then
+    case "$path" in
+      "$prefix"*) rel=${path#"$prefix"} ;;
+      */*) code_files+=("$path"); continue ;;
+      *.md) continue ;;   # top-level README, CLAUDE.md...: neither code nor Living Brain docs
+      *) code_files+=("$path"); continue ;;
+    esac
+  else
+    rel=$path
+  fi
+  area=${rel%%/*}
+  rest=${rel#*/}
+  case "$area" in
+    business|product|technical) ;;
+    glossary) docs_changed=1; continue ;;
+    *)
+      # Under a dedicated docs-root, anything else (routines, a root INDEX) is documentation
+      # outside the areas: not code. At the project root it is code, except top-level markdown.
+      if [ -z "$prefix" ]; then
+        case "$rel" in */*) code_files+=("$path") ;; *.md) ;; *) code_files+=("$path") ;; esac
+      fi
+      continue ;;
+  esac
+  docs_changed=1
+  case "$rest" in
+    wiki/_changes.md) changes_areas="$changes_areas$area " ;;
+    wiki/*) wiki_areas="$wiki_areas$area " ;;
+    llm-wiki/USAGE.md) ;;   # a usage guide, not content derived from the wiki
+    llm-wiki/*) llm_areas="$llm_areas$area " ;;
+  esac
+done <<EOF
+$changed
+EOF
+
+has() { case "$1" in *" $2 "*) return 0 ;; esac; return 1; }
+
+list_files() {   # up to five paths, then "+N more"
+  local n=$# shown=""
+  local i=0 f
+  for f in "$@"; do
+    i=$((i + 1))
+    [ $i -le 5 ] && shown="$shown${shown:+, }$f"
+  done
+  [ "$n" -gt 5 ] && shown="$shown +$((n - 5)) more"
+  printf '%s' "$shown"
+}
+
+findings=0
+report() { findings=$((findings + 1)); printf '%s\n' "$1"; }
+
+for area in business product technical; do
+  dir="$prefix$area"
+  if has "$wiki_areas" "$area"; then
+    has "$changes_areas" "$area" || report "LB1 [$area] The $area wiki changed but $dir/wiki/_changes.md did not. Record the change there, with its **Source:** (changelog template in entry-templates.md)."
+    if [ -d "$dir/llm-wiki" ] && ! has "$llm_areas" "$area"; then
+      report "LB3 [$area] The $area wiki changed but $dir/llm-wiki/ did not. Sync it (Prompt A in llm-wiki-prompt.md), or state why no llm-wiki entry is affected."
+    fi
+  fi
+  if has "$llm_areas" "$area" && ! has "$wiki_areas" "$area"; then
+    report "LB4 [$area] $dir/llm-wiki/ changed but the $area wiki did not. The wiki is the source of truth: make the change in $dir/wiki/ first, or revert the llm-wiki edit."
+  fi
+  if has "$changes_areas" "$area"; then
+    file="$dir/wiki/_changes.md"
+    if git cat-file -e "$base:$file" 2>/dev/null; then
+      added=$(git -c core.quotepath=off diff "$base" -- "$file" | sed -n 's/^+\([^+]\)/\1/p; s/^+$//p')
+    else
+      added=$(cat "$file" 2>/dev/null)
+    fi
+    entries=$(printf '%s\n' "$added" | grep -c '^## \[' || true)
+    sources=$(printf '%s\n' "$added" | grep -c 'Source:' || true)
+    if [ "${entries:-0}" -gt "${sources:-0}" ]; then
+      report "LB2 [$area] $file gained $entries entry(ies) but only ${sources:-0} **Source:** line(s). Name where each change came from: the owner's request, an existing document (its ID), or the code (its path)."
+    fi
+  fi
+done
+
+if [ ${#code_files[@]} -gt 0 ] && [ "$docs_changed" -eq 0 ]; then
+  report "LB5 [code] This session changed code ($(list_files "${code_files[@]}")) but no documentation. If the change alters behavior, a business rule, a schema, an API or a decision the documentation describes, update the documentation through the living-brain:manager skill. If it does not, say so in one line."
+fi
+
+if [ "$docs_changed" -eq 1 ] && [ -n "$transcript" ] && [ -f "$transcript" ]; then
+  if ! grep -Eq '"skill"[[:space:]]*:[[:space:]]*"(living-brain:)?manager"' "$transcript"; then
+    report "LB6 [protocol] Documentation changed without the living-brain:manager skill. Invoke it to check the change against its domain's rules and run its closing checklist (provenance, terms, open questions)."
+  fi
+fi
+
+if [ "$findings" -eq 0 ]; then
+  echo "No findings."
+  exit 0
+fi
+exit 1

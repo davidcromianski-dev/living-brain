@@ -703,8 +703,8 @@ html.gesture .card.front .body{min-height:92px}
     <div class="honest">
       <h3>Sem letras miúdas</h3>
       <div class="hgrid">
-        <div class="rv"><b>Não bloqueia commit</b><p>Documentar antes é uma disciplina do time. Nenhum hook impede nada.</p></div>
-        <div class="rv"><b>Não promete números</b><p>Lê menos contexto. Quanto se economiza ainda não foi medido.</p></div>
+        <div class="rv"><b>Não bloqueia commit</b><p>Documentar antes é uma disciplina do time. Ao fim de cada sessão no Claude Code, o plugin confere se a documentação acompanhou o que mudou e pede ao agente que feche o ciclo. Nenhum commit é bloqueado.</p></div>
+        <div class="rv"><b>Não promete números</b><p>Lê menos contexto. Numa avaliação, num projeto e com um modelo, as consultas gastaram cerca de 25% menos tokens. Não é uma garantia geral.</p></div>
         <div class="rv"><b>Só no Claude Code</b><p>O chat comum do Claude não carrega plugins.</p></div>
         <div class="rv"><b>Não é rápido no início</b><p>O retorno vem com menos retrabalho depois.</p></div>
       </div>
@@ -752,7 +752,7 @@ html.gesture .card.front .body{min-height:92px}
 <pre class="json">{
   "extraKnownMarketplaces": {
     "living-brain": {
-      "source": { "source": "github", "repo": "davidcromianski-dev/living-brain", "ref": "v0.1.1" }
+      "source": { "source": "github", "repo": "davidcromianski-dev/living-brain", "ref": "v0.2.0" }
     }
   },
   "enabledPlugins": { "living-brain@living-brain": true }
@@ -773,7 +773,7 @@ html.gesture .card.front .body{min-height:92px}
       <details class="acc"><summary>Onde ficam os documentos?</summary><div class="acc-body">No seu próprio repositório. O Living Brain não guarda, não copia e não envia nada do seu produto. Por padrão as pastas ficam na raiz, ou numa pasta que você escolher com <code>.living-brain.yml</code>.</div></details>
       <details class="acc"><summary>Em que idioma os documentos são escritos?</summary><div class="acc-body">Você conversa em português, mas hoje o plugin escreve os arquivos em inglês, para manter a documentação consistente.</div></details>
       <details class="acc"><summary>Quanto custa?</summary><div class="acc-body">O plugin é gratuito e de código aberto, sob a licença MIT. O uso do Claude Code segue o seu plano do Claude.</div></details>
-      <details class="acc"><summary>Preciso instalar mais alguma coisa?</summary><div class="acc-body">Não. Opcionalmente, o plugin <a href="https://github.com/obra/superpowers">superpowers</a> permite delegar documentos longos a subagentes. O Living Brain funciona sem ele.</div></details>
+      <details class="acc"><summary>Preciso instalar mais alguma coisa?</summary><div class="acc-body">Não. Basta ter bash e git, que o Claude Code já exige. O Living Brain não depende de nenhum outro plugin.</div></details>
     </div>
     <div class="contact glow rv">
       <h3 style="font-size:clamp(1.5rem,3vw,2rem)">Ficou com alguma dúvida?</h3>
@@ -792,7 +792,7 @@ html.gesture .card.front .body{min-height:92px}
 </section>
 </main>
 
-<footer><div class="wrap"><span>Living Brain v0.1.1. Código aberto sob a <a href="https://github.com/davidcromianski-dev/living-brain/blob/master/LICENSE">licença MIT</a>. <button class="linkbtn" id="consent-open" type="button">Métricas e cookies</button></span><span>Criado por <a href="https://github.com/davidcromianski-dev">David Cromianski</a>. <a href="https://github.com/davidcromianski-dev/living-brain">Ver no GitHub</a></span></div></footer>
+<footer><div class="wrap"><span>Living Brain v0.2.0. Código aberto sob a <a href="https://github.com/davidcromianski-dev/living-brain/blob/master/LICENSE">licença MIT</a>. <button class="linkbtn" id="consent-open" type="button">Métricas e cookies</button></span><span>Criado por <a href="https://github.com/davidcromianski-dev">David Cromianski</a>. <a href="https://github.com/davidcromianski-dev/living-brain">Ver no GitHub</a></span></div></footer>
 
 <nav class="dotnav" id="dotnav" aria-label="Seções da página"></nav>
 

@@ -28,8 +28,11 @@ once, so no domain restates them. Domain-specific invariants (e.g. "soft delete 
 
 ## Universal
 
-- **Decision with context.** Never document only the "what". Always the "why" and "what was
-  discarded". A decision without rationale is a rework risk.
+- **Decision with context, as stated.** Never document only the "what": record the "why" and
+  "what was discarded" as the decision owner stated them. A rationale, consequence, or discarded
+  alternative the owner did not state is not written as fact: write `Not stated` and raise an
+  open question (see **Provenance**). A decision without rationale is a rework risk; an invented
+  rationale is a worse one, because it reads as settled.
 - **Explicit trade-offs.** Every decision has costs; documenting them prevents future surprises.
   State the revision horizon when relevant ("revisit when reaching N users").
 - **No premature implementation / no over-engineering.** Document the what and why before the
@@ -45,6 +48,44 @@ once, so no domain restates them. Domain-specific invariants (e.g. "soft delete 
   `⚠️ Open question:` in the wiki.
 - **Measurable and verifiable.** When a statement can carry a number, it must. "Fast" is not a
   requirement; "P95 < 500ms" is. Every measurable claim has a verification method.
+
+---
+
+## Provenance
+
+- **Every statement has a source.** Each decision, rule, rationale, consequence, discarded
+  alternative, or behavior you write comes from one of three sources: the owner's request in
+  this session, an existing document (cite its ID or `[[wikilink]]`), or the code (cite its
+  path). The `_changes.md` entry names it on its **Source:** line.
+- **No source, no fact.** What you infer - an impact on another feature, a default, a
+  consequence, an edge case - is recorded as an open question (`⚠️ Open question:` in the wiki,
+  `> OPEN (D-<AREA>-NN):` in llm-wiki), never as decided.
+- **Never speak for the owner.** Do not write that the owner decided, chose, rejected, or
+  prefers anything they did not say. "Discarded alternatives" lists only alternatives the owner
+  or a source actually discarded; otherwise it reads `None recorded`.
+- **Open stays open.** When the owner says a point is undecided, record it as an open question.
+  Do not pick a side, a default, or a "for now" answer on their behalf.
+
+---
+
+## Terms
+
+- **Look a term up before you introduce it.** Before writing a new domain term, or a
+  translation of the owner's word, search `glossary/INDEX.md` and every area's
+  `llm-wiki/MANIFEST.md`. If the term already exists with another meaning, do not reuse it:
+  raise an open question (or ask the user) and propose a distinct term.
+
+---
+
+## Divergence
+
+- **Divergence is a finding.** When documentation and code disagree, the code shows the current
+  behavior and the documentation the intended one. Answer what the system does from the code,
+  and report the divergence; never resolve it silently in either direction. Which side is wrong
+  follows from the sources (`_changes.md`, the decision record, the owner): stale documentation
+  is fixed through the `manager`; code that misses a documented decision is a defect to report.
+- **Areas that disagree are reported the same way.** A business rule that contradicts the
+  technical layer is a finding, not a choice to make while writing.
 
 ---
 
@@ -74,3 +115,19 @@ once, so no domain restates them. Domain-specific invariants (e.g. "soft delete 
   - right: "The <actor> updates the <item> and the <user> sees the new version immediately"
 - **Decisions belong to the user.** Analysts document; they do not make open product decisions
   (prioritization, go/no-go). Surface the decision; let the user decide.
+
+---
+
+## Closing checklist
+
+Run at the end of every documentation task (step 7 of the `manager` routing protocol), before
+reporting it done:
+
+1. List every statement you added or changed and its source: owner request, document ID, or
+   code path. A statement without a source becomes an open question or is removed.
+2. Every new term was looked up in the glossary and the MANIFESTs; collisions are raised.
+3. Every point the owner left undecided is recorded as open, not answered.
+4. Each touched area has a new `_changes.md` entry with **Source:** and **Open questions:**.
+5. Each touched area's `llm-wiki/` is synced (Prompt A); nothing in it is absent from the wiki.
+6. `${CLAUDE_PLUGIN_ROOT}/scripts/lb-check` reports no finding, or each remaining finding is
+   explained to the user.

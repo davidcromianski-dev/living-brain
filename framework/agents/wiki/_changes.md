@@ -4,6 +4,24 @@
 
 ---
 
+## [2026-12-09] Session check added as the third part of the model
+
+**Context:** An evaluation of plugin 0.1.1 on an adopting project found that the `manager` skill
+ran only on tasks that explicitly asked for documentation. In questions, stale-documentation
+checks, and feature work it was almost never called, so the documentation loop was left open
+after code changes and nothing in the method noticed. Sessions with superpowers installed never
+invoked one of its skills.
+**What changed:**
+- [[00-overview]]: the model has three parts; the session check (plugin hooks + `lb-check`) gives
+  each session the documentation context and asks the agent to close the loop before it ends. It
+  is not a publish gate
+- [[00-overview]]: subagent isolation no longer points at superpowers; the manager uses a
+  subagent only if the environment offers one
+**Source:** evaluation of plugin 0.1.1 (batteries 2 and 2b, 238 runs); owner request to refactor
+the plugin, 2026-12-09
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
 ## [2026-11-18] Subagent isolation points at the public superpowers plugin
 
 **Context:** Public release. The page named a private fork of superpowers as the source of

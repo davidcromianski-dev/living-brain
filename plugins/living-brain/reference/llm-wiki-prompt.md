@@ -167,9 +167,10 @@ After all edits, validate:
 | MANIFEST lists all existing entries | `ls entries/` and compare with MANIFEST lines |
 | No entry has `depends_on` pointing to a non-existent ID | Verify each listed ID |
 | Resolved questions were removed from the MANIFEST | Check the "Open Questions" section of the MANIFEST |
-| `wiki/_changes.md` has the change record | Confirm the changelog line |
+| `wiki/_changes.md` has the change record, with its **Source:** | Confirm the changelog entry |
 | `llm-wiki/USAGE.md` exists | `ls <area>/llm-wiki/USAGE.md` - it is required by Prompt B and is easy to lose when an area is created in a hurry |
 | Superseded entries still resolve | Every `superseded_by:` / `supersedes:` points to an ID that exists |
+| The loop is closed for everything that changed | `${CLAUDE_PLUGIN_ROOT}/scripts/lb-check` from the project root reports no finding |
 
 ---
 
@@ -330,6 +331,9 @@ Required flow:
 4. If you find `→ see <ID>`, load that entry before concluding
 
 Never load all files at once.
+
+Entries state intended behavior. When an entry and the code disagree, the code is the current
+behavior: answer from the code and report the entry that disagrees.
 
 ## When to load what
 

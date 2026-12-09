@@ -97,7 +97,7 @@ editing the wiki, update `<area>/wiki/_changes.md` and sync `<area>/llm-wiki/` (
     security implementation: security
     cicd / cloud / deploy: infra
     nfr value definition: nfr
-  invariants: decision with context + discarded alternatives; no over-engineering; flag impacts for dba/devops
+  invariants: decision with context; rationale and discarded alternatives only as stated by the owner or a source, else `None recorded` (writing-principles: Provenance); no over-engineering; flag impacts for dba/devops
 
 - domain: data-modeling
   owns:
@@ -246,7 +246,7 @@ editing the wiki, update `<area>/wiki/_changes.md` and sync `<area>/llm-wiki/` (
     product decisions / roadmap: product
     making product decisions: user (document, do not decide)
     new documentation areas: consult ${CLAUDE_PLUGIN_ROOT}/reference/documentation-architecture.md, await new domain
-  invariants: exclusive business focus (no tech terms); clarity over completeness; modularity via [[wikilinks]]; questions are assets (⚠️ Open question, never delete)
+  invariants: exclusive business focus (no tech terms); clarity over completeness; modularity via [[wikilinks]]; questions are assets (⚠️ Open question, never delete); a new term is looked up in glossary/INDEX.md and the MANIFESTs first, and a collision is raised, never reused (writing-principles: Terms)
 
 - domain: product
   owns:
@@ -258,12 +258,12 @@ editing the wiki, update `<area>/wiki/_changes.md` and sync `<area>/llm-wiki/` (
     - business/wiki/INDEX.md   # read business as reference; do NOT edit it
     - product/wiki/INDEX.md
     - product/llm-wiki/MANIFEST.md
-  in-scope: features with user stories and acceptance criteria; product decisions (what/why/discarded); roadmap with rationale; personas
+  in-scope: features with user stories and acceptance criteria; product decisions (what/why/discarded, as stated); roadmap with rationale; personas
   out-of-scope:
     define or change business rules: business   # trigger before proceeding, never edit business wiki
     technical architecture / db / apis: architecture / data-modeling / api
     technical implementation specs: architecture / api / infra
     making open product decisions (prioritization, go/no-go): user
     new documentation area: consult ${CLAUDE_PLUGIN_ROOT}/reference/documentation-architecture.md, await new domain
-  invariants: user-value framing (not internal mechanics); decisions with rationale; objective verifiable acceptance criteria; references not copies (never copy business rules); traceability in _changes.md
+  invariants: user-value framing (not internal mechanics); decisions with rationale as stated by the owner, never inferred (writing-principles: Provenance); points the owner left open stay open; objective verifiable acceptance criteria; references not copies (never copy business rules); traceability in _changes.md
 ```

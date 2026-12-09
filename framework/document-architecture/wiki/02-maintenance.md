@@ -1,7 +1,7 @@
 ---
 tags: [living-brain, document-architecture, maintenance]
-version: 1.0
-date: 2026-06
+version: 1.1
+date: 2026-12
 ---
 
 # Living Documentation Maintenance
@@ -32,13 +32,21 @@ separate maintenance pass and nothing that watches the repository on a schedule.
 Closing the loop is part of the task: write the wiki, sync the llm-wiki, record the entry in
 `_changes.md`. A task that stops before the third step has not finished.
 
+> ⚠️ DRAFT - Added with plugin 0.2.0. Awaiting human review.
+
+The plugin's session check verifies this at the end of each Claude Code session, for whatever
+the session changed, whether or not the task mentioned documentation: a wiki change without its
+changelog entry or llm-wiki sync, an llm-wiki change without the wiki, a changelog entry without
+its source, or code changed with no documentation at all. It asks the agent once to fix the
+finding or say why it does not apply; it does not block a commit.
+
 ---
 
 ## Invariants that can never be violated
 
 1. The wiki is always the source of truth
-2. No code exists without corresponding documentation - held as team discipline, not by an
-   automated gate (see [Principle 4](../../foundations/wiki/01-principles.md))
+2. No code exists without corresponding documentation - held as team discipline, with the
+   session check as a reminder, not by a gate (see [Principle 4](../../foundations/wiki/01-principles.md))
 3. Every wiki change is recorded in `_changes.md`
 4. The llm-wiki never has information that does not exist in the wiki
 5. Canonical IDs are permanent: never rename

@@ -1,7 +1,7 @@
 ---
 tags: [living-brain, foundations, principles]
-version: 0.2
-date: 2026-05
+version: 0.3
+date: 2026-12
 ---
 
 # Living Brain Principles
@@ -15,6 +15,12 @@ date: 2026-05
 No feature, fix, or change exists in the system without first existing in the documentation. Documentation does not describe code - code is the implementation of documentation.
 
 If there is a conflict between documentation and code, documentation wins. Code is adjusted.
+
+> ⚠️ DRAFT - Added with plugin 0.2.0. Awaiting human review.
+
+"Wins" does not mean the agent pretends the code already follows it. Asked what the system does,
+the agent answers from the code and reports the divergence; which side gets corrected follows
+from the sources, and stale documentation is corrected like any other change.
 
 ---
 
@@ -43,7 +49,11 @@ This check runs once per task, at the moment of writing. It scales with the task
 
 ## Principle 4 - No publishing without documentation
 
-Code is not published without its documentation being current. This holds as **team discipline**, not as an automated gate: the method implements no hook and no CI/CD check that blocks a publish, and it does not claim to.
+Code is not published without its documentation being current. This holds as **team discipline**, not as an automated gate: nothing in the method blocks a commit or a publish, and it does not claim to.
+
+> ⚠️ DRAFT - Updated with plugin 0.2.0. Awaiting human review.
+
+Since plugin 0.2.0 the discipline has a reminder: a session check in Claude Code asks the agent, before a session ends, to close the documentation loop on what the session changed, and `lb-check` can run in CI. The agent can still finish by saying why a finding does not apply, and neither stops a commit unless a team wires it to.
 
 The principle is worth stating precisely because it is unenforced. A team that adopts it decides to hold it; a team that presents it as automatic teaches everyone that the method's rules can be ignored.
 
@@ -68,6 +78,16 @@ The documentation architecture is designed for efficient LLM consumption. Dense,
 The agent reads the existing documentation and follows Living Brain exactly as defined. It does not take alternative paths, invent parallel workflows, or improvise shortcuts because they seem faster. When the method does not cover a case, the agent surfaces it instead of working around it.
 
 This fidelity has a structural consequence: all documentation produced by the method lives in a single dedicated, semantically named directory (for example `docs/`, `living-brain/`, `.living-brain/`), separated from the source code - never interleaved with it.
+
+---
+
+## Principle 8 - Every statement has a source
+
+> ⚠️ DRAFT - Added with plugin 0.2.0. Awaiting human review.
+
+Each decision, rule, rationale, consequence, or discarded alternative in the documentation comes from the owner's request, an existing document, or the code. What the agent infers is recorded as an open question, never as decided, and nothing is attributed to the owner that the owner did not say. A gap the owner left open stays open.
+
+An evaluation of plugin 0.1.1 found agents, with and without the plugin, filling every slot of a decision template: alternatives "rejected by the owner" that were never discussed, and consequences nobody asked for. A template slot is a prompt to look for a source, not to supply one.
 
 ---
 

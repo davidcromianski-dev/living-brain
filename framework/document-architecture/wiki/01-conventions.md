@@ -133,8 +133,15 @@ Complete template:
 
 **Context:** why it changed
 **What changed:** objective description
+**Source:** owner request (YYYY-MM-DD), [[document]] or ID, or code (`path`)
+**Open questions:** IDs raised or left open, or `none`
 **Affected documents:** [[doc-a]], [[doc-b]]
 ```
+
+> ⚠️ DRAFT - **Source** and **Open questions** added with plugin 0.2.0. Awaiting human review.
+
+**Source** says where the change came from, so a reader can tell a decision the owner made from
+one the writer inferred. `lb-check` flags a new entry without it (LB2).
 
 ---
 
