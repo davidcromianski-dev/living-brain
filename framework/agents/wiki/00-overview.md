@@ -1,20 +1,20 @@
 ---
 tags: [living-brain, agents, vision]
-version: 1.1
-date: 2026-11
+version: 1.2
+date: 2026-12
 ---
 
 # Agents - Overview
 
 > How Living Brain produces and maintains its documentation: one routing skill reading a registry
-> of domains.
+> of domains, and a session check that puts the method to work without being asked.
 
 ---
 
 ## The model
 
 Living Brain does not maintain its own roster of specialist personas. Producing documentation
-rests on two parts:
+rests on three parts:
 
 1. **The routing skill (`living-brain:manager`)** - the single entry point. It matches a
    documentation task, resolves which domain it belongs to, loads that domain's template and
@@ -22,6 +22,19 @@ rests on two parts:
 2. **The registry (`reference/ROLES.md`)** - the source of truth for routing. One block per
    domain describes the roles it owns, the entry prefix it produces, what to read first, its
    in/out scope, and its invariants.
+3. **The session check (plugin hooks + `lb-check`)** - the part that does not wait for the model
+   to decide. At session start it gives the agent the project's documentation context; before
+   the session ends it checks what changed and, if the documentation loop is open, asks the
+   agent once to close it.
+
+> ⚠️ DRAFT - Part 3 added with plugin 0.2.0. Awaiting human review.
+
+Why the third part exists: a skill runs only when the model chooses to call it. An evaluation of
+plugin 0.1.1 found that it was called on tasks that asked for documentation in so many words,
+and almost never otherwise: answering questions, reading stale documentation, or implementing a
+feature. The promise of living documentation lives in exactly those other tasks, so the method
+cannot depend on that choice alone. The session check is not a publish gate: it never blocks a
+commit, and the agent can always finish by saying why a finding does not apply.
 
 A role is a responsibility with a default file, not the file itself. An adopting project can bind
 a role to the path it actually uses, or declare it absent, without editing the registry. That is
@@ -36,8 +49,14 @@ resident personality.
 
 The manager can hand a resolved task to a subagent instead of writing it itself - the domain, the
 owned files, the template, the must-read list and the invariants are enough to make the sub-task
-self-contained. The public superpowers plugin (`obra/superpowers`) is one way to get that
-isolation.
+self-contained. The manager names no provider of subagents: it uses one if the environment offers
+it.
+
+> ⚠️ DRAFT - Updated with plugin 0.2.0. Awaiting human review.
+
+The method no longer points at the superpowers plugin for this. In the evaluation of plugin
+0.1.1, sessions with superpowers installed never invoked one of its skills, so it showed no
+measured effect on Living Brain.
 
 This is a choice about where the work runs, not a part of the model. Living Brain works with the
 manager writing directly, and nothing in the method depends on subagents being available.

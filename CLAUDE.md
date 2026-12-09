@@ -1,6 +1,6 @@
 # CLAUDE.md - Living Brain
 
-This repository documents the **Living Brain**, a software development method centered on living documentation routed through a single skill. Subagent isolation for execution is optional; the public superpowers plugin (`obra/superpowers`) is one way to get it. The plugin runs in Claude Code only.
+This repository documents the **Living Brain**, a software development method centered on living documentation routed through a single skill and kept in step by a session check. Subagent isolation for execution is optional. The plugin runs in Claude Code only.
 
 ---
 
@@ -26,13 +26,13 @@ Pages marked with `> ⚠️ DRAFT` are awaiting human review. Do not treat that 
 
 ## What this repository contains
 
-Three parts, and no application source code - everything here is documentation.
+Three parts, and no application source code - everything here is documentation, except the plugin's session check (bash scripts) and its tests.
 
 | Directory         | Contents                                                                                                       |
 |-------------------| -------------------------------------------------------------------------------------------------------------- |
 | `framework/`      | Definition of the Living Brain method: foundations, pipeline, agents, document architecture                     |
 | `docs/`           | The public website (GitHub Pages), in Brazilian Portuguese - see the language exception above |
-| `plugins/living-brain/` | The Living Brain plugin: one thin routing skill (`manager`) plus a reference layer (`reference/ROLES.md`, `entry-templates.md`, `area-templates.md`, `writing-principles.md`, `documentation-architecture.md`, `llm-wiki-prompt.md`). Distributed via the marketplace at `.claude-plugin/marketplace.json`; loads as `living-brain:manager`. For in-repo development load with `claude --plugin-dir ./plugins/living-brain` |
+| `plugins/living-brain/` | The Living Brain plugin: one thin routing skill (`manager`), a reference layer (`reference/ROLES.md`, `entry-templates.md`, `area-templates.md`, `writing-principles.md`, `documentation-architecture.md`, `llm-wiki-prompt.md`), and a session check (`hooks/`, `scripts/lb-check`, tested by `tests/run.sh`). Distributed via the marketplace at `.claude-plugin/marketplace.json`; loads as `living-brain:manager`. For in-repo development load with `claude --plugin-dir ./plugins/living-brain` |
 
 ---
 

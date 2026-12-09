@@ -4,6 +4,23 @@
 
 ---
 
+## [2026-12-09] Principle 8 added; Principles 1 and 4 clarified for plugin 0.2.0
+
+**Context:** An evaluation of plugin 0.1.1 found agents recording decisions, rationales, and
+discarded alternatives nobody had stated, with and without the plugin; and the plugin now ships
+a session check, which Principle 4 described as absent.
+**What changed:**
+- [[01-principles]]: Principle 8 - every statement has a source; inferences are open questions
+- [[01-principles]]: Principle 1 - asked what the system does, the agent answers from the code
+  and reports the divergence; which side is corrected follows from the sources
+- [[INDEX]]: the principles count is now 8
+- [[01-principles]]: Principle 4 - the session check is a reminder, not a gate; nothing blocks a
+  commit or a publish
+**Source:** evaluation of plugin 0.1.1 (batteries 2 and 2b, 238 runs); owner request to refactor
+the plugin, 2026-12-09
+**Open questions:** none
+**Affected documents:** [[01-principles]], [[INDEX]]
+
 ## [2026-08-24] Foundations aligned with the mechanism that exists
 
 **Context:** Simplification round 1, decisions DEC-01, DEC-02 and DEC-12. The foundations sold a

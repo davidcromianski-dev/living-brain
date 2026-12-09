@@ -2,8 +2,8 @@
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "living-brain",
   "displayName": "Living Brain",
-  "version": "0.1.1",
-  "description": "Claude Code plugin for the Living Brain method: a single thin routing skill (manager) plus a reference layer (ROLES registry, entry and area templates, writing principles). The manager routes any documentation task to the right domain and writes the wiki + llm-wiki entry, optionally delegating it to a subagent. Works in Claude Code only.",
+  "version": "0.2.0",
+  "description": "Claude Code plugin for the Living Brain method: a single thin routing skill (manager), a reference layer (ROLES registry, entry and area templates, writing principles), and a session check. The manager routes any documentation task, including one a code change makes necessary, to the right domain and writes the wiki + llm-wiki entry. The session check gives each session the documentation context and, before it ends, asks the agent to close the documentation loop (lb-check). Works in Claude Code only.",
   "author": {
     "name": "David Cromianski",
     "url": "https://github.com/davidcromianski-dev"
@@ -11,5 +11,5 @@
   "homepage": "https://github.com/davidcromianski-dev/living-brain",
   "repository": "https://github.com/davidcromianski-dev/living-brain",
   "license": "MIT",
-  "keywords": ["living-brain", "documentation", "wiki", "llm-wiki", "routing", "manager", "claude-code"]
+  "keywords": ["living-brain", "documentation", "wiki", "llm-wiki", "routing", "manager", "hooks", "claude-code"]
 }

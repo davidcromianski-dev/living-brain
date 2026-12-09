@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# SessionStart hook. In a project that uses Living Brain it:
+#   1. records the commit the session started from, so the Stop hook can see everything the
+#      session changed, commits included;
+#   2. gives the agent a short context: where the documentation lives, how to look things up,
+#      what to do when documentation and code disagree, and that documentation changes go
+#      through the living-brain:manager skill.
+# Anywhere else it does nothing. LIVING_BRAIN_HOOKS=off disables it.
+
+set -u
+[ "${LIVING_BRAIN_HOOKS:-on}" = "off" ] && exit 0
+
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../scripts/lib.sh
+. "$here/../scripts/lib.sh"
+
+input=$(cat)
+session=$(lb_json_str "$input" session_id)
+cwd=$(lb_json_str "$input" cwd)
+[ -n "$cwd" ] || cwd=$PWD
+
+root=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || root=$cwd
+lb_adopts "$root" || exit 0
+
+if state=$(lb_state_dir "$root") && mkdir -p "$state" 2>/dev/null; then
+  key=$(lb_session_key "$session")
+  if [ ! -s "$state/$key.base" ]; then
+    head=$(git -C "$root" rev-parse HEAD 2>/dev/null) && printf '%s\n' "$head" > "$state/$key.base"
+  fi
+  printf '%s start base=%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(cat "$state/$key.base" 2>/dev/null)" >> "$state/$key.log"
+fi
+
+docs=$(lb_docs_root "$root")
+where=${docs:+\`$docs/\`}
+where=${where:-the project root}
+
+context="Living Brain: this project keeps its documentation in $where (areas business/, product/, technical/ and glossary/). To look something up, open \`<area>/llm-wiki/MANIFEST.md\` first and load only the entries you need. Documentation states intended behavior: when it disagrees with the code, the code is the current behavior, so answer from the code and name the document that disagrees; say so too when two areas disagree. Any change to this documentation, including one that a code change makes necessary, goes through the \`living-brain:manager\` skill. Before the session ends, a check reports documentation left out of step with what the session changed."
+
+printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$(lb_json_escape "$context")"
+exit 0

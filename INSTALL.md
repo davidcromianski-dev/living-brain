@@ -19,7 +19,15 @@ domain, applies the canonical template, and writes the entry into your `wiki/` +
 carries no domain knowledge itself; it reads the bundled reference layer (`ROLES.md`,
 `entry-templates.md`, `area-templates.md`, `writing-principles.md`) on demand.
 
-That is the whole product. One marketplace, one plugin, one skill.
+**The session check** - two plugin hooks that make the method act without waiting for the model
+to call the skill. At session start they tell the agent where the documentation lives and how to
+use it. Before the session ends they run `lb-check` on what the session changed and, if the
+documentation loop is open (a wiki change without its changelog or llm-wiki sync, an llm-wiki
+change without the wiki, a changelog entry without its source, code changed with no
+documentation), they ask the agent once to close it or say why a finding does not apply. They
+never block a commit, and they stay silent in projects that do not use Living Brain.
+
+That is the whole product. One marketplace, one plugin, one skill, one session check.
 
 ---
 
@@ -60,7 +68,7 @@ gets the plugin on clone:
       "source": {
         "source": "github",
         "repo": "davidcromianski-dev/living-brain",
-        "ref": "v0.1.1"
+        "ref": "v0.2.0"
       }
     }
   },
@@ -73,7 +81,7 @@ gets the plugin on clone:
 Notes:
 - `enabledPlugins` is an object whose keys use the format `<plugin-name>@<marketplace-name>`.
 - `ref` is the **pin**: a branch or tag, never a commit `sha`. Pinning to a release tag such as
-  `v0.1.1` keeps the whole team on the same version until you bump it. Use `master` instead to
+  `v0.2.0` keeps the whole team on the same version until you bump it. Use `master` instead to
   track the latest commit.
 - If your project already has a `.claude/settings.json`, merge these keys into it rather than
   overwriting the file.
@@ -142,16 +150,37 @@ You never pick a specialist by hand.
 
 ---
 
-## Optional - subagent isolation with superpowers
+## The session check
+
+It needs **bash** and **git**, which Claude Code already requires (on Windows, through Git for
+Windows). It acts only in a project that has a `.living-brain.yml`, or an area wiki under the docs
+root; anywhere else it stays silent.
+
+- **What it looks at:** everything the session changed since it started - commits, staged and
+  unstaged edits, new files.
+- **What it does:** if the documentation loop is open, it stops the agent once before the session
+  ends and lists the findings (LB1 to LB6, described in `plugins/living-brain/README.md`). The
+  agent fixes them or says why one does not apply. The same findings never stop it twice.
+- **What it does not do:** it never blocks a commit or a push.
+- **Turning it off:** set `LIVING_BRAIN_HOOKS=off` in the environment Claude Code runs in.
+- **In CI:** run `plugins/living-brain/scripts/lb-check --base origin/<default-branch>` from a
+  checkout of this repository against your project root (`--root <path>`).
+
+Its per-session state lives in `<git-dir>/living-brain/`, outside your working tree.
+
+---
+
+## Optional - subagent isolation
 
 The manager can hand a resolved task to a subagent instead of writing it itself: the domain, the
 owned files, the template, the prerequisites and the invariants make the sub-task self-contained.
 Running it in a fresh subagent keeps a long documentation task from crowding your main context.
 
 This is optional. Living Brain works with the manager writing directly, and nothing in the method
-depends on it. If you want the isolation, install the public
-[superpowers](https://github.com/obra/superpowers) plugin by following the instructions in its
-README. Living Brain declares no dependency on it and invokes none of its skills by name.
+depends on it: the manager uses a subagent only if your environment offers one. The public
+[superpowers](https://github.com/obra/superpowers) plugin is one way to get subagents. In the
+evaluation behind version 0.2.0, sessions with superpowers installed never invoked one of its
+skills, so it has no measured effect on Living Brain.
 
 ---
 

@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# Stop hook. In a project that uses Living Brain it runs lb-check on everything the session
+# changed since it started and, when the documentation loop is left open, asks the agent to
+# close it before finishing: it blocks the stop once, with the findings as the reason. The
+# next stop goes through (stop_hook_active), and the same findings never block twice, so the
+# agent can always finish by saying why a finding does not apply. A failure of the check
+# itself never blocks. Every result is logged under <git-dir>/living-brain/<session>.log.
+# LIVING_BRAIN_HOOKS=off disables it.
+
+set -u
+[ "${LIVING_BRAIN_HOOKS:-on}" = "off" ] && exit 0
+
+here=$(cd "$(dirname "$0")" && pwd)
+# shellcheck source=../scripts/lib.sh
+. "$here/../scripts/lib.sh"
+
+input=$(cat)
+[ "$(lb_json_lit "$input" stop_hook_active)" = "true" ] && exit 0
+
+session=$(lb_json_str "$input" session_id)
+transcript=$(lb_json_str "$input" transcript_path)
+cwd=$(lb_json_str "$input" cwd)
+[ -n "$cwd" ] || cwd=$PWD
+
+root=$(git -C "$cwd" rev-parse --show-toplevel 2>/dev/null) || exit 0
+lb_adopts "$root" || exit 0
+state=$(lb_state_dir "$root") || exit 0
+mkdir -p "$state" 2>/dev/null || exit 0
+key=$(lb_session_key "$session")
+log="$state/$key.log"
+now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+
+base=$(head -n 1 "$state/$key.base" 2>/dev/null)
+git -C "$root" rev-parse --verify -q "${base:-none}^{commit}" >/dev/null 2>&1 || base=HEAD
+
+set -- --root "$root" --base "$base"
+[ -n "$transcript" ] && [ -f "$transcript" ] && set -- "$@" --transcript "$transcript"
+findings=$("$here/../scripts/lb-check" "$@" 2>/dev/null)
+status=$?
+
+if [ "$status" -ne 1 ]; then
+  [ "$status" -eq 0 ] && echo "$now clean" >> "$log" || echo "$now error status=$status" >> "$log"
+  exit 0
+fi
+
+codes=$(printf '%s\n' "$findings" | grep -o '^LB[0-9]' | tr '\n' ' ' | sed 's/ $//')
+fingerprint=$(printf '%s' "$findings" | cksum | cut -d ' ' -f 1)
+if [ "$fingerprint" = "$(cat "$state/$key.last" 2>/dev/null)" ]; then
+  echo "$now repeat $codes" >> "$log"
+  exit 0
+fi
+printf '%s\n' "$fingerprint" > "$state/$key.last"
+echo "$now block $codes" >> "$log"
+
+reason="Living Brain check before you finish. What this session changed leaves the documentation out of step:
+$findings
+Fix each finding, or, if one does not apply, say why in your final message. The same findings do not stop you twice."
+
+printf '{"decision":"block","reason":"%s"}\n' "$(lb_json_escape "$reason")"
+exit 0

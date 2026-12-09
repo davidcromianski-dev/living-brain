@@ -30,11 +30,12 @@ one atomic entry at a time.
 
 ## What exists today
 
-Three things, and all three can be verified by opening this repository:
+Four things, and all four can be verified by opening this repository:
 
 | | |
 |---|---|
 | **The `manager` routing skill** | One entry point. It resolves which domain a documentation task belongs to, reads that domain's prerequisites before writing, applies the canonical template, and refuses to produce content that contradicts a rule already documented. It carries no domain knowledge of its own. |
+| **The session check** | Plugin hooks that make the method act without waiting for the model to call the skill: at session start they give the agent the project's documentation context; before the session ends they check what it changed (`lb-check`) and ask it once to close the documentation loop. |
 | **The reference layer** | The data the skill routes on: the domain registry (`ROLES.md`), the entry and area templates, and the writing principles. Adding a domain means editing data, not writing a new persona. |
 | **The document architecture** | The two-layer `wiki/` + `llm-wiki/` pattern for product documentation, with its conventions: prefixes, canonical IDs, changelog, the flat glossary. |
 
@@ -47,11 +48,14 @@ The method itself is documented in `framework/`; the plugin lives in `plugins/li
 Stated as plainly as the above, because the difference is the point:
 
 - **No automated publication gate.** Documentation before code is a discipline the team holds.
-  There is no hook and no CI check that blocks a commit whose documentation is missing.
-- **No periodic agents, no metrics.** Nothing runs on a schedule to verify that documentation and
-  code still agree, and no measurement of the method's cost or benefit has been made.
-- **No token-reduction figure.** Selective lookup loads less than loading whole documents. By how
-  much has not been measured, so no number is claimed.
+  The session check asks the agent to close the loop before a Claude Code session ends, but
+  nothing blocks a commit or a publish whose documentation is missing.
+- **No periodic agents.** Nothing runs on a schedule to verify that documentation and code still
+  agree; the session check looks only at what a session changed.
+- **No general token-reduction figure.** One evaluation, on one adopting project and with one
+  model (Claude Sonnet), measured about 25% fewer tokens per lookup question with the llm-wiki
+  than with the wiki alone, at the same accuracy. That is one project and one model, so no
+  general number is claimed.
 - **One platform.** Living Brain is distributed as a Claude Code plugin and runs only in Claude
   Code. The regular Claude chat cannot load plugins, so it cannot run there. This is a constraint
   of the current implementation, not a claim about where the ideas apply.

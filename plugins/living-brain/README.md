@@ -1,8 +1,9 @@
 # Living Brain plugin
 
 The Living Brain method, packaged as a Claude Code plugin so any project can install it
-without copying the method into its repository. The plugin ships a single thin routing skill
-plus a reference layer.
+without copying the method into its repository. The plugin ships a single thin routing skill,
+a reference layer, and a session check that runs on its own, so the method needs no
+instructions in the adopting project.
 
 It runs in Claude Code only (CLI, desktop app, IDE extensions, or claude.ai/code). The regular
 Claude chat cannot load plugins.
@@ -13,7 +14,7 @@ Claude chat cannot load plugins.
 
 | Skill | Role |
 |-------|------|
-| `manager` | Single routing entry point. Matches any documentation task, resolves the target domain from `reference/ROLES.md`, loads only that domain's template + prerequisites, then writes the entry itself or hands a self-contained sub-task to a subagent. Holds no domain knowledge of its own. |
+| `manager` | Single routing entry point. Matches any documentation task, including one a code change makes necessary, resolves the target domain from `reference/ROLES.md`, loads only that domain's template + prerequisites, writes the entry itself or hands a self-contained sub-task to a subagent, then verifies the result. Holds no domain knowledge of its own. |
 
 When installed, the skill is namespaced as `living-brain:manager`.
 
@@ -35,6 +36,37 @@ The durable substance of the method, read on demand (never inlined into the skil
 The registry and the templates are data. Adding a domain, a prefix, or a rule means editing
 the reference layer, never writing a new skill.
 
+### Session check (`hooks/`, `scripts/`)
+
+A skill only runs when the model decides to call it, and an evaluation showed that it rarely
+does outside tasks that ask, in so many words, for documentation. The session check makes the
+method act without that decision. It runs only in projects that use Living Brain (a
+`.living-brain.yml`, or an area wiki under the docs root) and stays silent anywhere else.
+
+| Part | What it does |
+|---|---|
+| `hooks/session-start` | Records the commit the session started from and gives the agent a short context: where the documentation lives, to start lookups at `llm-wiki/MANIFEST.md`, that code wins over documentation on current behavior and a disagreement is reported, and that documentation changes go through `living-brain:manager`. |
+| `hooks/stop` | Runs `lb-check` on everything the session changed. If the loop is open, it blocks the stop once with the findings as the reason. The next stop goes through, and the same findings never block twice, so the agent can always finish by saying why a finding does not apply. |
+| `scripts/lb-check` | The check itself, usable on its own and in CI (`lb-check --base origin/main`). |
+| `hooks/run-hook.cmd` | Runs the hook scripts with bash on macOS, Linux and Windows (Git Bash). |
+
+`lb-check` findings:
+
+| Code | Finding |
+|---|---|
+| LB1 | An area's wiki changed but its `wiki/_changes.md` did not |
+| LB2 | A new `_changes.md` entry has no **Source:** line |
+| LB3 | An area's wiki changed but its `llm-wiki/` did not |
+| LB4 | An area's `llm-wiki/` changed (other than `USAGE.md`) but its wiki did not |
+| LB5 | Code changed but no documentation did |
+| LB6 | Documentation changed without the `living-brain:manager` skill (from the session transcript) |
+
+It is not a publish gate: it never blocks a commit, and it runs only inside Claude Code
+sessions unless a team wires `lb-check` into its CI. Requirements: bash and git. Set
+`LIVING_BRAIN_HOOKS=off` in the environment to turn both hooks off. Per-session state and a log
+of each result live in `<git-dir>/living-brain/`, outside the working tree. The Windows path is
+written but not yet tested.
+
 ## Installing
 
 Inside Claude Code:
@@ -54,10 +86,11 @@ domain, the owned files, the template, the prerequisites and the invariants alre
 sub-task self-contained, so a fresh subagent keeps a long documentation task from crowding the
 main context.
 
-This is optional and nothing in the method depends on it: no skill of the superpowers fork is
-invoked by name, and `plugin.json` declares no dependency on it. The public
-[superpowers](https://github.com/obra/superpowers) plugin is one way to get that isolation;
-`INSTALL.md` describes how to add it.
+This is optional and nothing in the method depends on it: the `manager` names no subagent
+provider, and `plugin.json` declares no dependency on one. The public
+[superpowers](https://github.com/obra/superpowers) plugin is one way to get subagents. In the
+evaluation that motivated version 0.2.0, sessions with superpowers installed never invoked one of
+its skills, so no effect of it on Living Brain has been measured.
 
 ## Path conventions
 
@@ -85,6 +118,12 @@ claude --plugin-dir ./plugins/living-brain
 
 Changing a domain, template, or rule means editing the reference layer (`ROLES.md`,
 `entry-templates.md`, `writing-principles.md`) - never the `manager` skill. Keep the skill thin.
+
+Run the session-check tests after changing `hooks/` or `scripts/`:
+
+```
+bash plugins/living-brain/tests/run.sh
+```
 
 ## Versioning
 

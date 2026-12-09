@@ -195,6 +195,8 @@ supersedes_parts_of: [ADR-<old>]    # partial supersede; omit if none
 Discarded alternatives:
 - <alternative 1>: discarded because <reason>
 - <alternative 2>: discarded because <reason>
+<!-- Only alternatives the owner or a source discarded; otherwise write "None recorded".
+     A rationale or consequence nobody stated is an open question, not a fact. -->
 
 → see <NFR or BR that motivated this decision>
 ```
@@ -457,8 +459,12 @@ Entry:
 
 **Context:** why the rule/decision changed or was added
 **What changed:** objective description (use "Before: X → Now: Y" if modifying)
+**Source:** where the change came from - owner request (YYYY-MM-DD), [[document]] or ID, or code (`path`)
+**Open questions:** IDs raised or left open by this change, or `none`
 **Affected documents:** [[file-a]], [[file-b]]
 ```
+
+`lb-check` (LB2) flags a new entry without a **Source:** line.
 
 ---
 
@@ -576,7 +582,7 @@ within their feature, never across the product.
 
 | Decision | Rationale | Discarded alternatives |
 |---|---|---|
-| <what was decided> | <why> | <what was considered and rejected> |
+| <what was decided> | <why, as the owner stated it, or `Not stated`> | <what the owner or a source rejected, or `None recorded`> |
 
 ---
 

@@ -4,6 +4,20 @@
 
 ---
 
+## [2026-12-09] Changelog entries name their source; the session check verifies the loop
+
+**Context:** Plugin 0.2.0 adds a session check that verifies, at the end of each Claude Code
+session, that the documentation loop was closed, and requires each changelog entry to say where
+the change came from, so an inferred decision can be told from one the owner made.
+**What changed:**
+- [[01-conventions]]: the changelog template gains **Source** and **Open questions**
+- [[02-maintenance]]: closing the loop is verified by the session check (LB1-LB6); invariant 2
+  names it as a reminder, not a gate
+**Source:** evaluation of plugin 0.1.1 (batteries 2 and 2b, 238 runs); owner request to refactor
+the plugin, 2026-12-09
+**Open questions:** none
+**Affected documents:** [[01-conventions]], [[02-maintenance]]
+
 ## [2026-08-24] File naming convention written down
 
 **Context:** Simplification round 2, decision DEC-19. A reference to `DOC-ARQUITETURA.md` was
