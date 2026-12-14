@@ -1,6 +1,6 @@
 # Site redesign - Design system
 
-> ⚠️ DRAFT - Stage 5 of the redesign process. Awaiting the author's approval. Machine-readable
+> Stage 5 of the redesign process. Approved by the author on 2026-12-14. Machine-readable
 > values are in `tokens.json`; this file explains them.
 
 Sources: `BRIEF.md`, `DIRECTION.md` ("Universo de neurônios"), `STORYBOARD.md`.
@@ -152,4 +152,4 @@ for keyboard and screen reader users and for the no-WebGL fallback.
 
 ## Pending approval
 
-1. The whole system, validated on the canvas board "Etapa 5: sistema de design".
+None. The system was validated on the canvas board "Etapa 5: sistema de design".
