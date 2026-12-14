@@ -1,47 +1,53 @@
 # Site redesign - Visual direction
 
-> ⚠️ DRAFT - Stage 3 of the redesign process. The author chose the combination on 2026-12-14; the
-> combined style tile awaits approval.
+> ⚠️ DRAFT - Stage 3 of the redesign process. The author defined the direction on 2026-12-14;
+> the style tile awaits approval.
 
 Style tiles: the canvas "Living Brain: direções visuais (etapa 3)" in the author's Claude account
 (private). Three directions were proposed: A "Fichário de procedência", B "Cabine de sinais",
-C "Planta em camadas".
+C "Planta em camadas". A combination of A's material and B's interaction ("Fichário intertravado",
+with a lever) was rejected: a forced manual interaction reads as dated and unhelpful.
 
 ## Decision
 
-**"Fichário intertravado"**: the material of direction A combined with the interaction of
-direction B.
+**"Universo de fichas"**.
 
-- **Material (from A).** The product is a card catalog: paper index cards with ruling and a
-  margin line, a drawer in paper and brushed metal, raking light from the left. References: 2, 3,
-  4, 5, 7, 13 in `REFERENCES.md`.
-- **Interaction (from B).** The visitor writes a request on a blank card and pulls the catalog
-  lever. A route runs through the cards that must be read, the new card rises with a "recorded"
-  stamp, and a request that contradicts an archived card locks the drawer. References: 10, 11,
-  12, 18.
-- **Key message (from A).** "Ideia ruim morre no papel, onde é barato." Source:
+- **Flow.** The page opens as a conversation. A request is sent, and the camera dives into the
+  product's "brain": a dark universe of paper cards joined by light. Pulses travel only along the
+  links the method actually reads, and the new card is born connected to the network.
+- **Interaction is never forced.** Everything advances as the visitor scrolls. An example
+  request sends itself on scroll.
+- **Free prompt.** The visitor can also type their own request and watch the network react.
+- **Key message.** "Ideia ruim morre no papel, onde é barato." Source:
   `framework/foundations/wiki/00-overview.md` ("kill bad ideas in the planning phase").
+
+## What keeps it from looking like generic AI
+
+A glowing network is the image most associated with generic AI. The brief rules that look out, so
+the network stays tied to the method:
+
+- Every node is a real document with a readable name (`INDEX.md`, `MANIFEST.md`,
+  `BR-reembolso`), never a loose point of light.
+- Only what was read lights up. No decorative particles, no glowing anatomical brain.
+- A contradiction has its own form: the pulse stops in red and the card is not born.
 
 ## Tokens (first pass, refined in stage 5)
 
 | Role | Name | Value |
 |---|---|---|
-| Background | Archive board | `#E6EAE7` |
-| Content | Card | `#FFFFFF` |
-| Text, recorded stamp | Ink | `#22252B` |
-| Route being read | Blue ruling | `#3E6FA8` |
-| Contradiction only | Red | `#B8322A` |
+| The universe (background) | Archive at night | `#0F1B1F` |
+| Card not yet read | Unlit card | `#1C2C31` |
+| Card that was read | Lit paper | `#EEF2F1` |
+| Pulse and action | Amber light | `#F2B544` |
+| Contradiction only | Red | `#E2574C` |
 
-- Type: Newsreader (text and headings, italic sidenotes for sources); Archivo (card addresses and
-  drawer labels, sentence case).
-- States are never told by color alone:
-  - read: a filled punch hole;
-  - recorded: a rectangular ink stamp;
-  - in conflict: a red frame with hatching;
-  - source: an italic sidenote joined by a hairline.
+- Type: Newsreader (text and headings); Archivo (card addresses, sentence case).
+- 3D: cards as paper planes in space with depth of field. The camera travels through the network,
+  driven by scroll. Light comes from the pulses, not from a studio HDRI.
 
-## Change from direction A
+## Open question for stage 7
 
-In A, the margin red marked sources and actions. In the combined direction, red is reserved for
-contradiction, so that it keeps one meaning across the site; sources move to italic sidenotes in
-ink.
+The free prompt has no AI behind it: the site is static and the plugin runs only in Claude Code.
+Routing a typed request to an area has to be simulated in the browser (for example, by matching
+words against the domains in `plugins/living-brain/reference/ROLES.md`), or call a hosted model,
+which needs a backend and an API key. The site must not present a simulation as the real plugin.
