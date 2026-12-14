@@ -4,7 +4,8 @@
 > the author on 2026-12-14; every stage still stops for the author's approval of its result.
 
 Read first, in this order: `BRIEF.md`, `DIRECTION.md`, `STORYBOARD.md`, `DESIGN.md` and
-`tokens.json`, `PROTOTYPE.md`, `TECH.md`. The prototype artifact is the reference for rhythm.
+`tokens.json`, `PROTOTYPE.md`, `TECH.md`. The prototype (`site/prototype/index.html`) is the reference for rhythm and the starting point
+for the scene code.
 
 ## 0. Setting up the machine
 

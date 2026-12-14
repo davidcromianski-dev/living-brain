@@ -3,8 +3,10 @@
 > Stage 6 of the redesign process. The plan (rhythm and sequence) was approved by the author on
 > 2026-12-14. The look is not final: the author asked for a more realistic scene, specified below.
 
-Prototype: the private artifact "Living Brain: protótipo de movimento" in the author's Claude
-account (one HTML file, Three.js 0.160 from jsDelivr, `UnrealBloomPass`). It covers beats 4 to 8 of
+Prototype: `site/prototype/index.html`, also published as the private artifact "Living Brain:
+protótipo de movimento" in the author's Claude account. One HTML file, Three.js 0.160 from
+jsDelivr through an import map, `UnrealBloomPass`; it opens straight from disk in Chrome (it needs
+network access for the library and fonts). It covers beats 4 to 8 of
 `STORYBOARD.md` and stops at a placeholder for beat 9.
 
 ## What the prototype validated (approved)
