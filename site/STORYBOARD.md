@@ -1,7 +1,7 @@
 # Site redesign - Scroll storyboard
 
-> ⚠️ DRAFT - Stage 4 of the redesign process. Built from the author's description and decisions
-> of 2026-12-14; awaiting the author's approval.
+> Stage 4 of the redesign process. Built from the author's description and decisions of
+> 2026-12-14. Approved by the author on 2026-12-14.
 
 Quoted copy is site text, in Brazilian Portuguese, and is a first draft unless marked as the
 author's.
