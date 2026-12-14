@@ -1,6 +1,6 @@
 # Site redesign - Brief
 
-> ⚠️ DRAFT - Stage 1 of the redesign process. Awaiting the author's approval.
+> Stage 1 of the redesign process. Approved by the author on 2026-12-14.
 
 Process reference: the study "Sites com 3D, Parallax e Animação sem Cara de IA Genérica" (Dec 2026),
 Part B. This brief is the output of stage B1.1.
