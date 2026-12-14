@@ -32,7 +32,10 @@ the network stays tied to the method:
 - Only what was read lights up. No decorative particles, no glowing anatomical brain.
 - A contradiction has its own form: the pulse stops in red and the card is not born.
 
-## Tokens (first pass, refined in stage 5)
+## Tokens (first pass, superseded by `DESIGN.md`)
+
+In stage 5 the universe background became pure black (`#000000`) at the author's request; the
+current values are in `DESIGN.md` and `tokens.json`.
 
 | Role | Name | Value |
 |---|---|---|

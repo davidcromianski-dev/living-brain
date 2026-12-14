@@ -12,7 +12,7 @@ The page moves through three surfaces. Each has its own token set.
 | Theme | Where | Character |
 |---|---|---|
 | `plain` | Beats 0 to 4: the chat without the method | Deliberately bland and neutral, the "before". It imitates no real product's interface or name. |
-| `universe` | Beats 4 to 8: the chat with Living Brain and the brain | The approved direction: archive at night, paper cards, amber light. |
+| `universe` | Beats 4 to 8: the chat with Living Brain and the brain | The approved direction: pure black, paper cards, amber light. |
 | `paper` | Beat 9 onward: the sections outside the 3D | Lit paper: the sections read like the cards the brain just read. **Proposal, pending approval.** |
 
 ## Color
@@ -24,17 +24,17 @@ Contrast ratios are WCAG 2.x, computed for each pair below. Body text needs 4.5:
 
 | Token | Value | Role | Contrast |
 |---|---|---|---|
-| `bg` | `#0F1B1F` | The universe, page background | - |
-| `surface` | `#17262B` | Chat bar, panels | - |
-| `card-unlit` | `#1C2C31` | Card not yet read | 1.21 on `bg`: needs `line` as its edge |
-| `line` | `#2C3F45` | Edges, dividers | - |
+| `bg` | `#000000` | The universe, page background: pure black (author, stage 5) | - |
+| `surface` | `#0B1214` | Chat bar, panels | - |
+| `card-unlit` | `#111A1D` | Card not yet read | 1.19 on `bg`: needs `line` as its edge |
+| `line` | `#26343A` | Edges, dividers | - |
 | `card-lit` | `#EEF2F1` | Card that was read | - |
-| `text` | `#E8EEEC` | Body text | 14.93 on `bg`, 13.25 on `surface` |
-| `text-muted` | `#8FA3A8` | Secondary text, unlit card labels | 6.66 on `bg`, 5.48 on `card-unlit` |
+| `text` | `#E8EEEC` | Body text | 17.87 on `bg`, 16.09 on `surface` |
+| `text-muted` | `#8FA3A8` | Secondary text, unlit card labels | 7.97 on `bg`, 6.70 on `card-unlit` |
 | `text-on-card` | `#16222A` | Text on a lit card | 14.35 on `card-lit` |
-| `amber` | `#F2B544` | Pulses, action, primary button | 9.58 on `bg` |
+| `amber` | `#F2B544` | Pulses, action, primary button | 11.47 on `bg` |
 | `on-amber` | `#1A1405` | Text on amber | 10.01 on `amber` |
-| `red` | `#E2574C` | Contradiction only | 4.76 on `bg`; 3.92 on `card-unlit`, so never small text there |
+| `red` | `#E2574C` | Contradiction only | 5.70 on `bg`, 4.79 on `card-unlit` |
 
 ### `paper`
 
