@@ -21,9 +21,9 @@ when scroll is what moves the scene.
 | 3 | Warning | Shortly after, a warning blocks the screen: "Isso é perigoso. Uma resposta assim pode custar muito dinheiro." and "Quer testar uma forma mais inteligente de resolver isso?" with the button "Testar agora" (author). | Problem | Auto, ~1.5 s after beat 2 | Short entrance | Appears at once | Same (HTML dialog) |
 | 4 | Living Brain on | The chat switches to Living Brain mode, with the same message ready. | - | Click on "Testar agora", then send | Instant | Same | Same |
 | 5 | Dive | The camera enters the chat, everything goes dark, the first glows appear. | 1 | Auto, after send | ~1.2 s | Cut to the dark scene | Static image of the network |
-| 6 | Universe | The business area lights up. Pulses travel only along the links that are read: `INDEX.md`, `MANIFEST.md`, then `BR-cancelamento-24h`, where the pulse stops in red: the request contradicts the rule. No card is written. A hint shows that scroll moves the scene, and a discreet hint that cards can be clicked. Clicking a card opens its rule: address, text, source. | 2, 3, 5 | Scroll (pinned section), click on cards | ~4 to 5 screen heights | Each step shown as a still state, advanced by scroll | Static diagram with the same cards and links, clickable |
+| 6 | Universe | The business area lights up. The request travels as green lightning only along the fibres that are read: `INDEX.md`, `MANIFEST.md`, then `BR-cancelamento-24h`, where the lightning stops in red: the request contradicts the rule. No document is written. A hint shows that scroll moves the scene, and a discreet hint that neurons can be clicked. Hovering a neuron shows its name; clicking it opens its card: address, text, source. | 2, 3, 5 | Scroll (pinned section), hover and click on neurons | ~4 to 5 screen heights | Each step shown as a still state, advanced by scroll | Static diagram with the same neurons and links, clickable |
 | 7 | Return | When the answer is ready, a fast camera pull-back to the chat with a speed distortion, inside the pinned scene. The page scroll stays the visitor's. | - | End of beat 6 (scroll) | ~0.8 s | Cut | Cut |
-| 8 | Good answer | The processing bubble glows in the palette's amber, under 3 flashes per second. Then a complete, reasoned answer: it names the contradiction, cites `BR-cancelamento-24h`, asks what must be confirmed before writing, and says nothing was written yet. | 2, 5 | Auto, after beat 7 | ~2 s to the answer | Answer appears at once | Same (HTML) |
+| 8 | Good answer | The processing bubble glows in the palette's green, under 3 flashes per second. Then a complete, reasoned answer: it names the contradiction, cites `BR-cancelamento-24h`, asks what must be confirmed before writing, and says nothing was written yet. | 2, 5 | Auto, after beat 7 | ~2 s to the answer | Answer appears at once | Same (HTML) |
 | 9+ | Rest of the site | Outside the 3D: the two layers, hooks, sources, install, testimonials, FAQ, metrics. | 3, 4, 5 | Native scroll | - | - | - |
 
 ## Decided
@@ -34,7 +34,8 @@ when scroll is what moves the scene.
   real product's interface or name.
 - No free prompt (author).
 - Points 3, 4 and 5 are explained outside the 3D, after the universe (author).
-- Cards are clickable and show a specific rule with its source (author).
+- Neurons are clickable: hover shows the name, a click opens a card with the rule and its source
+  (author, stage 5).
 - Beat 7 is a camera move inside the pinned scene; the page scroll is never taken over (author).
 - Fast zoom and distortion become a cut under reduced motion; glows stay under 3 flashes per
   second and inside the palette (author).

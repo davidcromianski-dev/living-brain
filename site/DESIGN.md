@@ -3,7 +3,7 @@
 > ⚠️ DRAFT - Stage 5 of the redesign process. Awaiting the author's approval. Machine-readable
 > values are in `tokens.json`; this file explains them.
 
-Sources: `BRIEF.md`, `DIRECTION.md` ("Universo de fichas"), `STORYBOARD.md`.
+Sources: `BRIEF.md`, `DIRECTION.md` ("Universo de neurônios"), `STORYBOARD.md`.
 
 ## Themes
 
@@ -12,7 +12,7 @@ The page moves through three surfaces. Each has its own token set.
 | Theme | Where | Character |
 |---|---|---|
 | `plain` | Beats 0 to 4: the chat without the method | Deliberately bland and neutral, the "before". It imitates no real product's interface or name. |
-| `universe` | Beats 4 to 8: the chat with Living Brain and the brain | The approved direction: pure black, paper cards, amber light. |
+| `universe` | Beats 4 to 8: the chat with Living Brain and the brain | The direction: navy deep space, cyan neurons, green lightning, paper cards on click. |
 | `paper` | Beat 9 onward: the sections outside the 3D | Lit paper: the sections read like the cards the brain just read. **Proposal, pending approval.** |
 
 ## Color
@@ -24,17 +24,20 @@ Contrast ratios are WCAG 2.x, computed for each pair below. Body text needs 4.5:
 
 | Token | Value | Role | Contrast |
 |---|---|---|---|
-| `bg` | `#000000` | The universe, page background: pure black (author, stage 5) | - |
-| `surface` | `#0B1214` | Chat bar, panels | - |
-| `card-unlit` | `#111A1D` | Card not yet read | 1.19 on `bg`: needs `line` as its edge |
-| `line` | `#26343A` | Edges, dividers | - |
-| `card-lit` | `#EEF2F1` | Card that was read | - |
-| `text` | `#E8EEEC` | Body text | 17.87 on `bg`, 16.09 on `surface` |
-| `text-muted` | `#8FA3A8` | Secondary text, unlit card labels | 7.97 on `bg`, 6.70 on `card-unlit` |
-| `text-on-card` | `#16222A` | Text on a lit card | 14.35 on `card-lit` |
-| `amber` | `#F2B544` | Pulses, action, primary button | 11.47 on `bg` |
-| `on-amber` | `#1A1405` | Text on amber | 10.01 on `amber` |
-| `red` | `#E2574C` | Contradiction only | 5.70 on `bg`, 4.79 on `card-unlit` |
+| `bg` | `#050816` | Deep-space navy, page and scene background (author, stage 5) | - |
+| `surface` | `#0C1430` | Chat bar, panels | 1.10 on `bg`: needs `line` as its edge |
+| `line` | `#1E2B52` | Edges, dividers | - |
+| `neuron` | `#5CD0FF` | Neuron bodies and fibres (fibres at reduced opacity) | 11.32 on `bg` |
+| `green` | `#5CF29A` | Lightning, glow where it passed, primary action | 13.89 on `bg` |
+| `on-green` | `#04140B` | Text on green | 13.17 on `green` |
+| `card` | `#EEF2F1` | The paper card a click on a neuron opens | 17.67 on `bg` |
+| `text` | `#E8EEEC` | Body text | 16.98 on `bg`, 15.43 on `surface` |
+| `text-muted` | `#8FA3A8` | Secondary text, neuron labels | 7.57 on `bg`, 6.88 on `surface` |
+| `text-on-card` | `#16222A` | Text on a card | 14.35 on `card` |
+| `red` | `#E2574C` | Contradiction only | 5.42 on `bg` |
+
+`green` and `neuron` have close luminance (1.23:1). Lightning is told apart by form, not by color:
+a jagged stroke with forks, a white core, and motion.
 
 ### `paper`
 
@@ -55,9 +58,10 @@ same contrast rule.
 ### Rules
 
 - Red means contradiction and nothing else.
-- Amber means "the method is working here": a pulse, the active step, the primary action.
-- States are never told by color alone: a read card changes from unlit to lit paper; a
-  contradiction adds a red frame and stops the pulse.
+- Green means "the method is working here": the lightning, the glow it leaves, the primary
+  action.
+- States are never told by color alone: a read neuron gets a brighter body and a lit fibre; a
+  contradiction adds a red halo and a stop mark where the lightning ends.
 
 ## Typography
 
@@ -86,14 +90,15 @@ Scale (px), from the classic typographic scale in *The Elements of Typographic S
 ## Space, shape and depth
 
 - Space scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96, 144.
-- Radius follows what the thing is, not one value for everything:
-  - 2: tags.
-  - 4: paper cards.
-  - 10: buttons and inputs.
-  - 16: chat surfaces.
-  - No pill shapes except the "Seu pedido" origin node (B3 audit: pills were everywhere).
-- Depth comes from light, not shadows: a lit card glows with `amber` at 45% opacity. No generic
-  grey drop shadows.
+- No rounded corners in the `universe` and `paper` themes (author, stage 5): radius 0. Cards
+  get one cut corner (24 px, top right) instead. Round shapes are kept only for things that are
+  round in the scene: neuron bodies, glow points, the "Seu pedido" origin.
+- The `plain` theme (the chat without the method) keeps soft radii, since it is the generic
+  "before". **Pending the author's confirmation.**
+- No perfect symmetry (author, stage 5): compositions are offset, text columns are uneven, and
+  elements may overlap the scene. No centered hero, no equal-card grid.
+- Depth comes from light, not shadows: a read neuron and its fibre glow. No generic grey drop
+  shadows.
 
 ## Motion
 
@@ -102,32 +107,40 @@ Scale (px), from the classic typographic scale in *The Elements of Typographic S
 | `ease-settle` | `cubic-bezier(.2,.7,.1,1)` | Things arriving: a card lighting up, a panel opening |
 | `ease-standard` | `cubic-bezier(.4,0,.2,1)` | State changes in the interface |
 | `ease-dive` | `cubic-bezier(.7,0,.2,1)` | Camera dive (beat 5) and pull-back (beat 7) |
-| `linear` | `linear` | Pulses travelling along a link |
+| `linear` | `linear` | Lightning travelling along a fibre |
 | `dur-micro` | 120 ms | Hover and focus feedback |
 | `dur-short` | 240 ms | Buttons, small state changes |
 | `dur-medium` | 480 ms | Card opening, dialog entrance |
 | `dur-return` | 800 ms | Beat 7 |
 | `dur-dive` | 1200 ms | Beat 5 |
-| `pulse-speed` | 600 px/s | Pulse along a link, screen space |
+| `pulse-speed` | 600 px/s | Lightning along a fibre, screen space |
 | `glow-max-rate` | 3 per second | Upper bound for any flashing (WCAG 2.3.1) |
 
-- Under `prefers-reduced-motion: reduce`: every camera move becomes a cut; pulses are replaced by
-  links that are lit at once; durations above `dur-short` drop to 0.
+- Under `prefers-reduced-motion: reduce`: every camera move becomes a cut; lightning is replaced
+  by fibres that are lit at once; durations above `dur-short` drop to 0.
 - One orchestrated moment per screen. No fade-up reveals on every section (B3 audit).
 
 ## 3D
 
 | Token | Value |
 |---|---|
-| Card | Paper plane, aspect 3:2, 4 px radius equivalent, slight fibre normal map |
-| Link idle | `line` at 16% opacity |
-| Link read | `amber` at 35% opacity, pulse in full `amber` |
-| Lighting | Emissive pulses and lit cards; ambient only, no studio HDRI |
-| Depth of field | On, focused on the active card |
+| Neuron | Procedural: a translucent body with a bright nucleus, 6 to 8 branching dendrites, no texture files |
+| Neuron label | HTML on hover and keyboard focus, `text` on `bg` at 85% with a `neuron` edge |
+| Card | HTML overlay opened by a click, `card` paper, cut corner; never rendered in WebGL |
+| Fibre idle | `neuron` at 28% opacity |
+| Fibre read | `neuron` at 55%, plus a `green` glow at 22% |
+| Lightning | Jagged path along the fibre with short forks, `green` stroke and a white core, bloom |
+| Contradiction | The lightning stops before the neuron, red halo and stop mark |
+| Background | `bg` with a faint nebula and a sparse star field |
+| Lighting | Emissive only (neurons, lightning); no studio HDRI |
+| Depth of field | On, focused on the active neuron |
 | Device pixel ratio | Capped at 1.5 |
 | Budgets | From `BRIEF.md`: initial 3D payload at most 3 MB; the canvas is never the LCP element |
+
+Every neuron is a focusable element with its name, and the same documents exist as an HTML list
+for keyboard and screen reader users and for the no-WebGL fallback.
 
 ## Pending approval
 
 1. The `paper` theme for the sections after the universe.
-2. The neutral `plain` theme for the chat without the method.
+2. The neutral `plain` theme for the chat without the method, and whether it keeps soft radii.
