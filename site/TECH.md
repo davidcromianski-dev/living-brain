@@ -1,7 +1,8 @@
 # Site redesign - Technical decision
 
-> ⚠️ DRAFT - Stage 7 of the redesign process. A proposal awaiting the author's approval. The
-> spike that closes this stage runs on the author's machine with a GPU (see `BUILD-PLAN.md`).
+> Stage 7 of the redesign process. Stack, source location and quality tiers approved by the
+> author on 2026-12-14. The spike that closes this stage runs on the author's machine with a GPU
+> (see `BUILD-PLAN.md`).
 
 Inputs: `BRIEF.md` (performance budget, keep list), `STORYBOARD.md`, `DESIGN.md`, `PROTOTYPE.md`,
 and the decision matrix in Part B2 of the author's study (artifact "Sites com 3D, Parallax e
@@ -30,17 +31,18 @@ rendering, so the build moves to the author's machine.
 | Content | Astro content files (Markdown/JSON) for section copy and the neuron catalog | Copy is edited without touching scene code. | Inline in components |
 | Hosting | GitHub Pages deployed by a GitHub Actions workflow (build, then `deploy-pages`) | The site is already on Pages; Actions replaces the "serve `docs/` from the branch" setting. | Render, as a separate later project |
 
-## Where the source lives (decision needed)
+## Where the source lives (decided: option B)
 
 `CLAUDE.md` makes `docs/` the only place where Brazilian Portuguese is allowed, because it is the
 public website. The site copy stays in Portuguese, so the source has to fit that rule:
 
-- **Option A (proposed): the Astro project lives in `docs/`.** Code and comments in English, copy
+- **Option A: the Astro project lives in `docs/`.** Code and comments in English, copy
   in Portuguese, all inside the folder the exception already covers. The Pages source switches from
   "branch, `/docs`" to "GitHub Actions". `CLAUDE.md` needs at most a wording touch ("`docs/` holds
   the source of the public website").
-- **Option B: the Astro project lives in `site/`** next to these plans. The language exception in
-  `CLAUDE.md` would have to be extended to `site/`, which the author must change by hand.
+- **Option B (chosen by the author): the Astro project lives in `site/`** next to these plans. The
+  language exception in `CLAUDE.md` must be extended to the site's copy in `site/` before any
+  Portuguese file is added there.
 
 The planning documents (`BRIEF.md` to `BUILD-PLAN.md`) stay in `site/` in English either way.
 
@@ -81,8 +83,7 @@ Done on the author's machine before the full build:
    - that the LCP element is the chat heading text, not the canvas.
 3. Approve or adjust the stack table above with the numbers.
 
-## Pending approval
+## Pending
 
-1. The stack table.
-2. Where the source lives: option A or B.
-3. The quality tiers.
+1. The spike above.
+2. Extending the language exception in `CLAUDE.md` to `site/` (option B).

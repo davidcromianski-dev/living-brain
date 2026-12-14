@@ -36,12 +36,12 @@ Author's visual references (stage 5): rendered and microscopy images of neurons 
 dendrites, segmented axons, translucent bodies, bright nuclei and glowing points on a dark blue
 field.
 
-### Open question raised by note 3
+### Decision on note 3
 
 `BRIEF.md` and `DIRECTION.md` rule "only what was read lights up" to keep the network from reading
-as generic AI. Background firing has to coexist with that rule. Proposal, pending the author's
-decision: ambient firing stays in `neuron` cyan or white, dim, short and small, never `green`;
-green stays reserved for the method's own path, so the visitor can still tell what the method read.
+as generic AI. Decided by the author on 2026-12-14: ambient firing stays in `neuron` cyan or white,
+dim, short and small, never `green`; green stays reserved for the method's own path, so the visitor
+can still tell what the method read.
 
 ## Technical lessons from the prototype
 

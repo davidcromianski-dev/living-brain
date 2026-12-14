@@ -39,7 +39,9 @@ the network stays tied to the method:
 
 - Every neuron is a real document with a name (`INDEX.md`, `MANIFEST.md`, `BR-reembolso`), shown
   on hover and in its card, never a loose point of light.
-- Only what was read lights up. The star field and nebula stay faint; no glowing anatomical brain.
+- Only what was read lights up in green. Other neurons may fire on their own (stage 6), but only in
+  dim cyan or white, short and small. The star field and nebula stay faint; no glowing anatomical
+  brain.
 - A contradiction has its own form: the lightning stops in red and nothing is written.
 
 ## Tokens (first pass, superseded by `DESIGN.md`)

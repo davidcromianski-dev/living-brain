@@ -1,7 +1,7 @@
 # Site redesign - Build plan (stages 8 to 12)
 
-> ⚠️ DRAFT - Detailed plan for the build, to run on the author's machine with a GPU. Depends on
-> the stage 7 decisions in `TECH.md`. Every stage still stops for the author's approval.
+> Detailed plan for the build, to run on the author's machine with a GPU. Approved as a plan by
+> the author on 2026-12-14; every stage still stops for the author's approval of its result.
 
 Read first, in this order: `BRIEF.md`, `DIRECTION.md`, `STORYBOARD.md`, `DESIGN.md` and
 `tokens.json`, `PROTOTYPE.md`, `TECH.md`. The prototype artifact is the reference for rhythm.
@@ -32,32 +32,37 @@ Done when: the catalog covers every neuron in the scene, and the poster reads as
 
 ## Stage 9 - Implementation
 
-### File structure (Astro, inside the folder chosen in `TECH.md`)
+### File structure (Astro project in `site/`, next to the plans)
 
 ```
-src/
-  pages/index.astro          the single page, sections in storyboard order
-  content/                   copy (pt-BR): chat lines, answer, steps, sections, FAQ
-  data/neurons.json          the neuron catalog
-  styles/tokens.css          generated from site/tokens.json
-  styles/global.css          base, cuts (cut-s, cut-m, cut-l, cut-bl), diagonal section edges
-  components/                ChatPlain, Warning, ChatLB, Steps, NeuronCard, DocList, Sections,
-                             Testimonials, TestimonialForm, Consent, RepoNumbers, Footer
-  scene/
-    index.ts                 boot: tier detection, lazy start after first paint, pause off-screen
-    rig.ts                   camera path, scroll-to-progress mapping, look-at blending
-    neurons.ts               soma, nucleus, tapered dendrites, spines, merged per neuron
-    axons.ts                 links with myelin segments, read-path fibres
-    light.ts                 moving light sources shared by all tissue shaders
-    lightning.ts             the request's lightning (ribbon, forks, head)
-    ambient.ts               background firing scheduler
-    contradiction.ts         stop mark, red halo, red tint of the conflicting neuron
-    post.ts                  selective bloom, depth of field, vignette, output
-    pick.ts                  hover labels and click to card (raycast on hit spheres)
-    motion.ts                reduced-motion and tier switches
-public/
-  testimonials.json          moved from docs/ unchanged
+site/
+  package.json, astro.config.mjs
+  BRIEF.md ... BUILD-PLAN.md   the plans stay where they are
+  src/
+    pages/index.astro          the single page, sections in storyboard order
+    content/                   copy (pt-BR): chat lines, answer, steps, sections, FAQ
+    data/neurons.json          the neuron catalog
+    styles/tokens.css          generated from site/tokens.json
+    styles/global.css          base, cuts (cut-s, cut-m, cut-l, cut-bl), diagonal section edges
+    components/                ChatPlain, Warning, ChatLB, Steps, NeuronCard, DocList, Sections,
+                               Testimonials, TestimonialForm, Consent, RepoNumbers, Footer
+    scene/
+      index.ts                 boot: tier detection, lazy start after first paint, pause off-screen
+      rig.ts                   camera path, scroll-to-progress mapping, look-at blending
+      neurons.ts               soma, nucleus, tapered dendrites, spines, merged per neuron
+      axons.ts                 links with myelin segments, read-path fibres
+      light.ts                 moving light sources shared by all tissue shaders
+      lightning.ts             the request's lightning (ribbon, forks, head)
+      ambient.ts               background firing scheduler
+      contradiction.ts         stop mark, red halo, red tint of the conflicting neuron
+      post.ts                  selective bloom, depth of field, vignette, output
+      pick.ts                  hover labels and click to card (raycast on hit spheres)
+      motion.ts                reduced-motion and tier switches
+  public/
+    testimonials.json          moved from docs/ unchanged at cutover
 ```
+
+`docs/` keeps serving the current site until the cutover in stage 12.
 
 ### The page, beat by beat
 
@@ -118,7 +123,7 @@ HTML.
   18 times a second, a white core, and short forks that fade in about 120 ms. Its area stays small;
   brightness changes are not full-screen flashes (WCAG 2.3.1).
 
-**A brain that is alive (pending the author's decision in `PROTOTYPE.md`).**
+**A brain that is alive (decided in `PROTOTYPE.md`).**
 - `ambient.ts` picks a random link off the read path every 250 to 900 ms and sends a short pulse
   along it; the target soma brightens briefly.
 - At most four pulses at once; cyan or white, dim, never `green`.
@@ -168,14 +173,17 @@ Done when: zero unjustified items in B3, and the author approves the screenshots
 
 ## Stage 12 - Deploy and monitoring
 
-1. GitHub Actions workflow: install, build, upload the artifact, `actions/deploy-pages`.
+1. GitHub Actions workflow: install and build in `site/`, upload `site/dist`, `actions/deploy-pages`.
 2. Switch the repository's Pages source to "GitHub Actions" (a repository setting, done by the
    author).
 3. Keep `traffic-stats.yml` as it is; the site reads `traffic.json` from the `traffic-data` branch.
-4. Field metrics: the `web-vitals` library reporting LCP, INP and CLS as Clarity custom events, only
+4. Cutover: move `docs/testimonials.json` to `site/public/`, update the paths named in the comments
+   of `.github/scripts/testimonials-sheet.gs` (`docs/index.html`, `docs/testimonials.json`), then
+   retire `docs/` (its removal and the matching `CLAUDE.md` update are the author's call).
+5. Field metrics: the `web-vitals` library reporting LCP, INP and CLS as Clarity custom events, only
    after consent.
-5. Done when the p75 field values stay within the targets for 28 days.
-6. The move to Render stays a separate project (`BRIEF.md`).
+6. Done when the p75 field values stay within the targets for 28 days.
+7. The move to Render stays a separate project (`BRIEF.md`).
 
 ## Order of approvals
 
