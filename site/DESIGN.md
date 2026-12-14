@@ -11,9 +11,9 @@ The page moves through three surfaces. Each has its own token set.
 
 | Theme | Where | Character |
 |---|---|---|
-| `plain` | Beats 0 to 4: the chat without the method | Deliberately bland and neutral, the "before". It imitates no real product's interface or name. |
+| `plain` | Beats 0 to 4: the chat without the method | Deliberately bland and neutral, the "before", with soft radii (author, stage 5). It imitates no real product's interface or name. |
 | `universe` | Beats 4 to 8: the chat with Living Brain and the brain | The direction: navy deep space, cyan neurons, green lightning, paper cards on click. |
-| `paper` | Beat 9 onward: the sections outside the 3D | Lit paper: the sections read like the cards the brain just read. **Proposal, pending approval.** |
+| `deep` | Beat 9 onward: the sections outside the 3D | Navy and black, alternating, to the end of the page (author, stage 5). |
 
 ## Color
 
@@ -25,8 +25,9 @@ Contrast ratios are WCAG 2.x, computed for each pair below. Body text needs 4.5:
 | Token | Value | Role | Contrast |
 |---|---|---|---|
 | `bg` | `#050816` | Deep-space navy, page and scene background (author, stage 5) | - |
-| `surface` | `#0C1430` | Chat bar, panels | 1.10 on `bg`: needs `line` as its edge |
-| `line` | `#1E2B52` | Edges, dividers | - |
+| `surface` | `#0C1430` | Chat bar, panels, the requester's message | 1.10 on `bg`: needs `line-strong` as its edge |
+| `line` | `#1E2B52` | Dividers only | 1.45 on `bg` |
+| `line-strong` | `#52699A` | Input and outline-button edges | 3.65 on `bg`, 3.32 on `surface` |
 | `neuron` | `#5CD0FF` | Neuron bodies and fibres (fibres at reduced opacity) | 11.32 on `bg` |
 | `green` | `#5CF29A` | Lightning, glow where it passed, primary action | 13.89 on `bg` |
 | `on-green` | `#04140B` | Text on green | 13.17 on `green` |
@@ -39,21 +40,24 @@ Contrast ratios are WCAG 2.x, computed for each pair below. Body text needs 4.5:
 `green` and `neuron` have close luminance (1.23:1). Lightning is told apart by form, not by color:
 a jagged stroke with forks, a white core, and motion.
 
-### `paper`
+### `deep`
 
-| Token | Value | Role | Contrast |
-|---|---|---|---|
-| `bg` | `#EEF2F1` | Page background | - |
-| `text` | `#16222A` | Body text | 14.35 |
-| `text-muted` | `#4A5A60` | Secondary text | 6.37 |
-| `amber-ink` | `#8A5C00` | Amber as text or link on paper | 5.15 |
-| `red-ink` | `#B8322A` | Contradiction on paper | 5.27 |
+The sections after the universe reuse the `universe` tokens and alternate two backgrounds:
+
+| Token | Value | Contrast |
+|---|---|---|
+| `bg-navy` | `#050816` | `text` 16.98, `text-muted` 7.57, `green` 13.89 |
+| `bg-black` | `#000000` | `text` 17.87, `text-muted` 7.97, `green` 14.62, `red` 5.70 |
+
+Links are `green` with an underline. A paper card on these sections uses `card` and
+`text-on-card`; `#4A5A60` (6.37) for its secondary text and `#B8322A` (5.27) for a contradiction
+inside it.
 
 ### `plain`
 
-Neutral grays with no accent: `bg #F4F4F3`, `surface #FFFFFF`, `text #1F2123`,
-`text-muted #5C6166`, `line #DCDDDA`. Exact values are set when beats 0 to 4 are built, with the
-same contrast rule.
+Neutral grays with no accent, one sans family (Archivo): `bg #F4F4F3`, `surface #FFFFFF`,
+`text #1F2123` (14.68), `text-muted #5C6166` (5.68), `line #DCDDDA` (dividers only),
+`line-strong #80858A` (input edge, 3.38), primary button `#1F2123` with white text (16.15).
 
 ### Rules
 
@@ -90,11 +94,17 @@ Scale (px), from the classic typographic scale in *The Elements of Typographic S
 ## Space, shape and depth
 
 - Space scale (px): 4, 8, 12, 16, 24, 32, 48, 64, 96, 144.
-- No rounded corners in the `universe` and `paper` themes (author, stage 5): radius 0. Cards
-  get one cut corner (24 px, top right) instead. Round shapes are kept only for things that are
-  round in the scene: neuron bodies, glow points, the "Seu pedido" origin.
-- The `plain` theme (the chat without the method) keeps soft radii, since it is the generic
-  "before". **Pending the author's confirmation.**
+- No rounded corners in the `universe` and `deep` themes (author, stage 5): radius 0, with one
+  cut corner (top right) instead:
+  - `cut-s` 8 px: buttons, inputs' inner controls, tags.
+  - `cut-m` 14 px: panels, the message field, the llm-wiki entry.
+  - `cut-l` 24 px: paper cards.
+  - The requester's chat message is cut bottom left (14 px), to tell it from the answer.
+  - Round shapes are kept only for things that are round in the scene: neuron bodies, glow
+    points, the "Seu pedido" origin.
+- Sections change on a diagonal edge (about 40 to 60 px of rise across the width), never on a
+  straight line.
+- The `plain` theme keeps soft radii: 10 px controls, 16 px chat surfaces (author, stage 5).
 - No perfect symmetry (author, stage 5): compositions are offset, text columns are uneven, and
   elements may overlap the scene. No centered hero, no equal-card grid.
 - Depth comes from light, not shadows: a read neuron and its fibre glow. No generic grey drop
@@ -142,5 +152,4 @@ for keyboard and screen reader users and for the no-WebGL fallback.
 
 ## Pending approval
 
-1. The `paper` theme for the sections after the universe.
-2. The neutral `plain` theme for the chat without the method, and whether it keeps soft radii.
+1. The whole system, validated on the canvas board "Etapa 5: sistema de design".
