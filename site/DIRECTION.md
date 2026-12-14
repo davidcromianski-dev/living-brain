@@ -1,7 +1,7 @@
 # Site redesign - Visual direction
 
-> ⚠️ DRAFT - Stage 3 of the redesign process. The author defined the direction on 2026-12-14;
-> the style tile awaits approval.
+> Stage 3 of the redesign process. Approved by the author on 2026-12-14. Motion details are
+> left to stage 4 (scroll storyboard) and stage 6 (motion prototype).
 
 Style tiles: the canvas "Living Brain: direções visuais (etapa 3)" in the author's Claude account
 (private). Three directions were proposed: A "Fichário de procedência", B "Cabine de sinais",
