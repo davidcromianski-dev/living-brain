@@ -34,7 +34,12 @@ Developers who use Claude Code, and vibe-coding enthusiasts.
    findings. It never blocks twice and never blocks a commit. `lb-check` can also run in CI.
    Source: `plugins/living-brain/hooks/`, `framework/agents/wiki/00-overview.md` (part 3 is a
    DRAFT awaiting review).
-5. **Interaction with other frameworks, such as superpowers.** Open question, see below.
+5. **Every statement has a source.** The AI records, it does not decide. Each rule comes from the
+   owner's request, an existing document, or the code. What the AI infers is recorded as an open
+   question, and product decisions stay with the person.
+   Source: `framework/foundations/wiki/01-principles.md` principle 8 (a DRAFT awaiting review),
+   `framework/agents/wiki/00-overview.md` principle 5. Real material: the order-cancellation run
+   where the plugin asked five questions before writing.
 
 ## Form
 
@@ -92,10 +97,8 @@ Starting point: study section B4, to be refined in stage 7.
 
 ## Open questions
 
-1. Point 5: what the site states about other frameworks. The current sources (`INSTALL.md`,
-   `plugins/living-brain/README.md`, `framework/agents/wiki/00-overview.md`) say superpowers is
-   one optional way to get subagents, that sessions with it installed never invoked its skills in
-   the 0.2.0 evaluation, and that it has no measured effect on Living Brain.
+1. Points 4 and 5 rest on framework text marked DRAFT. The author reviews it before the site
+   states it.
 2. The mobile 3D experience level (same scene, lighter scene, or static fallback). Stage 7.
 3. Whether the new site's source moves out of `docs/`. The language exception in `CLAUDE.md`
    covers `docs/` only.
