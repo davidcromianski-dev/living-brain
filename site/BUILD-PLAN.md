@@ -85,9 +85,9 @@ site/
 | Section | Brief point | Source to write from |
 |---|---|---|
 | The key message, "Ideia ruim morre no papel, onde é barato." | 1, the inversion | `framework/foundations/wiki/00-overview.md` |
-| Two layers, two readers | 3 | `framework/document-architecture/wiki/00-overview.md` |
-| Automations and hooks: SessionStart gives context; Stop runs `lb-check` and holds the end of the session once with its findings, never twice; it never blocks a commit; `LIVING_BRAIN_HOOKS=off` turns both off; `lb-check` can also run in CI | 4 | `plugins/living-brain/hooks/`, `plugins/living-brain/scripts/lb-check`, plugin README |
-| Every statement has a source | 5 | `framework/foundations/wiki/01-principles.md` principle 8 and `framework/agents/wiki/00-overview.md`; **both DRAFT, the author reviews them before this section ships** |
+| Two layers, two readers. No token-saving claim (`BRIEF.md`, point 3) | 3 | `framework/document-architecture/wiki/00-overview.md` |
+| Automations and hooks: SessionStart gives context; Stop runs `lb-check` and holds the end of the session once with its findings, never twice; it never blocks a commit; `LIVING_BRAIN_HOOKS=off` turns both off; `lb-check` can also run in CI. Shows the measured effect (changelog in 9 of 9 code runs, against 2 of 9 without the plugin) and its cost (the check also holds sessions that change no documented behavior) | 4 | `plugins/living-brain/hooks/`, `plugins/living-brain/scripts/lb-check`, plugin README, the third evaluation round (`BRIEF.md`, Evidence) |
+| Every statement has a source | 5 | `framework/foundations/wiki/01-principles.md` principle 8 and `framework/agents/wiki/00-overview.md`; **both DRAFT, the author reviews them before this section ships**. May say each change records its source (6 of 6 against 0 of 6); may not say the plugin invents less than no plugin |
 | Install | - | The current site's install block and the README |
 | Testimonials and the form | - | Carried over (`TECH.md`) |
 | FAQ | - | The current site's FAQ, reviewed against the framework |
