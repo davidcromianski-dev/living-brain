@@ -41,9 +41,12 @@ commit, and the agent can always finish by saying why a finding does not apply.
 Code changed with no documentation is a notice for the user, not a request to the agent. In the
 evaluation of plugin 0.2.0, that request stopped the agent only on refactors with nothing to
 document, while on feature work the agent had already called the skill on its own. At session
-start the agent is told to answer from the documentation first and to open the code only for an
-exact value, limit, status or error, or a subject no entry covers: telling it to answer from the
-code made it read code on questions the llm-wiki already answered.
+start the agent is told to start from the documentation, to confirm in the code any statement
+about how the system behaves now (a rule, limit, status, error or flow), and to take the why of a
+decision from the documentation alone. Telling it to answer from the code (plugin 0.2.0) made it
+read code on questions about why; telling it to open the code only for an exact value (the first
+cut of 0.2.1) made it repeat stale documentation, because an entry that states the value looks
+like the answer.
 
 A role is a responsibility with a default file, not the file itself. An adopting project can bind
 a role to the path it actually uses, or declare it absent, without editing the registry. That is

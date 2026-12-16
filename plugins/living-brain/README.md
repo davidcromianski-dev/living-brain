@@ -45,7 +45,7 @@ method act without that decision. It runs only in projects that use Living Brain
 
 | Part | What it does |
 |---|---|
-| `hooks/session-start` | Records the commit the session started from and gives the agent a short context: where the documentation lives, to answer from it first (starting at `llm-wiki/MANIFEST.md`) and open the code only for an exact value, limit, status or error or a subject no entry covers, that code wins over documentation on current behavior and a disagreement is reported, and that documentation changes go through `living-brain:manager`. |
+| `hooks/session-start` | Records the commit the session started from and gives the agent a short context: where the documentation lives, to start from it (at `llm-wiki/MANIFEST.md`), to confirm in the code any statement about current behavior (a rule, limit, status, error or flow) while the why of a decision comes from the documentation alone, that code wins over documentation on current behavior and a disagreement is reported, and that documentation changes go through `living-brain:manager`. |
 | `hooks/stop` | Runs `lb-check` on everything the session changed. If the loop is open, it blocks the stop once with the findings as the reason. The next stop goes through, and the same findings never block twice, so the agent can always finish by saying why a finding does not apply. A notice alone (LB5) never blocks: it is shown to the user once. |
 | `scripts/lb-check` | The check itself, usable on its own and in CI (`lb-check --base origin/main`). |
 | `hooks/run-hook.cmd` | Runs the hook scripts with bash on macOS, Linux and Windows (Git Bash). |

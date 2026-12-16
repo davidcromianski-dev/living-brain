@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-16] Behavior statements are confirmed in the code
+
+**Context:** A fourth evaluation (48 runs) measured the first cut of plugin 0.2.1. With "open the
+code only when the answer depends on an exact value", 6 of 15 answers on planted stale
+documentation repeated the wrong rule without opening the code, against 0 of 15 with plugin
+0.2.0: the entry stated the value, so it looked like the answer.
+**What changed:**
+- [[00-overview]]: the session-start context tells the agent to start from the documentation,
+  confirm in the code any statement about how the system behaves now (a rule, limit, status,
+  error or flow), and take the why of a decision from the documentation alone
+**Source:** evaluation of the first cut of plugin 0.2.1 (battery 4, 2026-12-16); owner's request
+to adjust the rule before release, 2026-12-16
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
 ## [2026-12-16] Code without documentation is a notice; documentation is read first
 
 **Context:** A third evaluation (119 runs) compared plugin 0.2.0 with plugin 0.1.1 and with no

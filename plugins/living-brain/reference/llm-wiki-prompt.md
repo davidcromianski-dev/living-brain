@@ -332,10 +332,12 @@ Required flow:
 
 Never load all files at once.
 
-Answer from the entries first. Open the code only when the answer depends on an exact value,
-limit, status or error, or when no entry covers the subject. Entries state intended behavior:
-when an entry and the code disagree, the code is the current behavior, so answer from the code
-and report the entry that disagrees.
+Start from the entries. When the answer states how the system behaves now (a rule, limit,
+status, error or flow), confirm that statement in the code before answering, with a targeted
+search for the route, constant or rule involved. Entries state intended behavior: when an entry
+and the code disagree, the code is the current behavior, so answer from the code and report the
+entry that disagrees. Why something was decided, and what was rejected, come from the entries
+alone.
 
 ## When to load what
 
