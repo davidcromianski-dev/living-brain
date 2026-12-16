@@ -89,5 +89,9 @@ Each decision, rule, rationale, consequence, or discarded alternative in the doc
 
 An evaluation of plugin 0.1.1 found agents, with and without the plugin, filling every slot of a decision template: alternatives "rejected by the owner" that were never discussed, and consequences nobody asked for. A template slot is a prompt to look for a source, not to supply one.
 
+> ⚠️ DRAFT - Updated with plugin 0.2.1. Awaiting human review.
+
+Applying a documented rule to a new decision is itself an inference: the rule has a source, the conclusion drawn for the new case does not. The evaluation of plugin 0.2.0 found most of the remaining invented statements were of this kind ("the new figure is masked by the privacy toggle", "the mark changes no limit"), plus the "so that" of a user story written when the owner gave no reason. Both are open questions or `Not stated` until the owner confirms them.
+
 ---
 

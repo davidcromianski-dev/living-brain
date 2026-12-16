@@ -4,6 +4,20 @@
 
 ---
 
+## [2026-12-16] A deduction from a documented rule is not a source
+
+**Context:** The evaluation of plugin 0.2.0 (battery 3) found 2.3 invented statements per
+documentation task with the plugin; most applied an existing rule to the new decision and wrote
+the result as settled, and two runs supplied a user story's "so that" the owner never gave.
+**What changed:**
+- [[01-principles]]: Principle 8 - a conclusion drawn by applying a documented rule to a new
+  decision is an inference (open question), and a rationale or "so that" the owner did not give
+  reads `Not stated`
+**Source:** evaluation of plugin 0.2.0 (battery 3, 2026-12-14); owner's choice of changes,
+2026-12-16
+**Open questions:** none
+**Affected documents:** [[01-principles]]
+
 ## [2026-12-09] Principle 8 added; Principles 1 and 4 clarified for plugin 0.2.0
 
 **Context:** An evaluation of plugin 0.1.1 found agents recording decisions, rationales, and

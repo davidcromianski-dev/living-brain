@@ -89,6 +89,15 @@ out=$(run_check "$p")
 expect_has "lb2: reported" "LB2 [business]" "$out"
 expect_lacks "lb2: no LB1" "LB1" "$out"
 
+# 4b. A source named inside a paragraph is not a Source line: LB2.
+p=$(new_project lb2inline)
+echo "Rule two." >> "$p/docs/business/wiki/01-rules.md"
+echo "Rule two." >> "$p/docs/business/llm-wiki/entries/BR-one.md"
+{ entry; printf 'Both layers changed. Source: owner request (2026-02-02).\n'; } >> "$p/docs/business/wiki/_changes.md"
+out=$(run_check "$p"); rc=$?
+expect_eq "lb2 inline: exit status" 1 "$rc"
+expect_has "lb2 inline: reported" "LB2 [business]" "$out"
+
 # 5. Wiki and changelog changed, llm-wiki not: LB3.
 p=$(new_project lb3)
 echo "Rule two." >> "$p/docs/technical/wiki/01-rules.md"
@@ -109,12 +118,14 @@ echo "How to use." > "$p/docs/business/llm-wiki/USAGE.md"
 out=$(run_check "$p"); rc=$?
 expect_eq "usage guide: clean" 0 "$rc"
 
-# 7. Code changed alone: LB5. Code and docs: no LB5.
+# 7. Code changed alone: LB5, a notice that is not a finding. Code and docs: no LB5.
 p=$(new_project lb5)
 echo "echo 2;" >> "$p/src/app.php"
-out=$(run_check "$p")
-expect_has "lb5: reported" "LB5 [code]" "$out"
+out=$(run_check "$p"); rc=$?
+expect_eq "lb5: notice only, exit 0" 0 "$rc"
+expect_has "lb5: reported as a notice" "LB5 [code] (notice)" "$out"
 expect_has "lb5: names the file" "src/app.php" "$out"
+expect_has "lb5: no blocking findings" "No blocking findings." "$out"
 echo "Rule two." >> "$p/docs/business/wiki/01-rules.md"
 echo "Rule two." >> "$p/docs/business/llm-wiki/entries/BR-one.md"
 entry source >> "$p/docs/business/wiki/_changes.md"
@@ -189,40 +200,58 @@ echo "echo 1;" >> "$p/src/app.php"
 out=$(run_check "$p")
 expect_has "root docs: code" "LB5 [code]" "$out"
 
-# 15. Hooks: SessionStart records the base and gives the context; Stop blocks once.
+# 15. Hooks: SessionStart records the base and gives the context; Stop blocks once on a
+# finding and only informs the user on a notice.
 p=$(new_project hooks)
 start_json=$(printf '{"session_id":"s-1","cwd":"%s","hook_event_name":"SessionStart","source":"startup"}' "$p")
 out=$(printf '%s' "$start_json" | bash "$hook_start")
 expect_has "session-start: context" '"additionalContext":"Living Brain: this project keeps its documentation in `docs/`' "$out"
+expect_has "session-start: documentation first" "read the documentation first" "$out"
+expect_has "session-start: code only when needed" "Open the code only when" "$out"
 if command -v python3 >/dev/null 2>&1; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null && ok || ko "session-start: valid JSON" "$out"
 fi
 expect_eq "session-start: base recorded" "$(git -C "$p" rev-parse HEAD)" "$(cat "$p/.git/living-brain/s-1.base" 2>/dev/null)"
 
+stop_json=$(printf '{"session_id":"s-1","cwd":"%s","transcript_path":"","stop_hook_active":false}' "$p")
+
+# Code committed during the session, no documentation: a notice for the user, no block.
 echo "echo 2;" >> "$p/src/app.php"
 git -C "$p" commit -qam "code"
-stop_json=$(printf '{"session_id":"s-1","cwd":"%s","transcript_path":"","stop_hook_active":false}' "$p")
+out=$(printf '%s' "$stop_json" | bash "$hook_stop")
+expect_has "stop: notice shown to the user" '"systemMessage":"Living Brain: LB5 [code] (notice)' "$out"
+expect_lacks "stop: a notice does not block" '"decision"' "$out"
+if command -v python3 >/dev/null 2>&1; then
+  printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null && ok || ko "stop: notice is valid JSON" "$out"
+fi
+out=$(printf '%s' "$stop_json" | bash "$hook_stop")
+expect_eq "stop: the same notice is shown once" "" "$out"
+
+# A wiki change without its changelog: a finding, which blocks once.
+echo "Rule two." >> "$p/docs/business/wiki/01-rules.md"
+echo "Rule two." >> "$p/docs/business/llm-wiki/entries/BR-one.md"
 out=$(printf '%s' "$stop_json" | bash "$hook_stop")
 expect_has "stop: blocks" '"decision":"block"' "$out"
-expect_has "stop: committed code seen" "LB5 [code]" "$out"
+expect_has "stop: finding in the reason" "LB1 [business]" "$out"
 if command -v python3 >/dev/null 2>&1; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null && ok || ko "stop: valid JSON" "$out"
 fi
 out=$(printf '%s' "$stop_json" | bash "$hook_stop")
 expect_eq "stop: same findings do not block twice" "" "$out"
 active_json=$(printf '{"session_id":"s-1","cwd":"%s","stop_hook_active": true}' "$p")
-echo "echo 3;" >> "$p/src/app.php"
+echo "Rule three." >> "$p/docs/business/wiki/01-rules.md"
 out=$(printf '%s' "$active_json" | bash "$hook_stop")
 expect_eq "stop: stop_hook_active lets it through" "" "$out"
 out=$(printf '%s' "$stop_json" | LIVING_BRAIN_HOOKS=off bash "$hook_stop")
 expect_eq "stop: disabled by LIVING_BRAIN_HOOKS=off" "" "$out"
-echo "<?php" > "$p/src/other.php"
+echo "Rule two." >> "$p/docs/technical/wiki/01-rules.md"
 out=$(printf '%s' "$stop_json" | bash "$hook_stop")
 expect_has "stop: new findings block again" '"decision":"block"' "$out"
 log=$(cat "$p/.git/living-brain/s-1.log" 2>/dev/null)
 expect_has "stop: log has the start" "start base=" "$log"
-expect_has "stop: log has the block" "block LB5" "$log"
-expect_has "stop: log has the repeat" "repeat LB5" "$log"
+expect_has "stop: log has the notice" "notice LB5" "$log"
+expect_has "stop: log has the block" "block LB1" "$log"
+expect_has "stop: log has the repeat" "repeat LB1" "$log"
 
 # 16. Projects that do not use Living Brain get nothing.
 p="$work/plain"

@@ -4,6 +4,23 @@
 
 ---
 
+## [2026-12-16] Code without documentation is a notice; documentation is read first
+
+**Context:** A third evaluation (119 runs) compared plugin 0.2.0 with plugin 0.1.1 and with no
+plugin. The request to the agent when code changed with no documentation (LB5) fired 4 times, all
+on a refactor that had nothing to document, and raised its cost 28%; on feature work the agent
+had called the `manager` on its own in 9 of 9 runs. The session-start sentence "answer from the
+code" made questions read 31% more tokens, with the same accuracy.
+**What changed:**
+- [[00-overview]]: code changed with no documentation is a notice shown to the user and never
+  stops the agent; the session-start context tells the agent to answer from the documentation
+  first and open the code only for an exact value, limit, status or error, or a subject no entry
+  covers
+**Source:** evaluation of plugin 0.2.0 (battery 3, 2026-12-14); owner's choice of changes,
+2026-12-16
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
 ## [2026-12-09] Session check added as the third part of the model
 
 **Context:** An evaluation of plugin 0.1.1 on an adopting project found that the `manager` skill

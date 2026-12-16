@@ -332,8 +332,10 @@ Required flow:
 
 Never load all files at once.
 
-Entries state intended behavior. When an entry and the code disagree, the code is the current
-behavior: answer from the code and report the entry that disagrees.
+Answer from the entries first. Open the code only when the answer depends on an exact value,
+limit, status or error, or when no entry covers the subject. Entries state intended behavior:
+when an entry and the code disagree, the code is the current behavior, so answer from the code
+and report the entry that disagrees.
 
 ## When to load what
 

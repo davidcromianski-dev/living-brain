@@ -464,7 +464,8 @@ Entry:
 **Affected documents:** [[file-a]], [[file-b]]
 ```
 
-`lb-check` (LB2) flags a new entry without a **Source:** line.
+`lb-check` (LB2) flags a new entry without a line that starts with **Source:** - a source
+named inside another paragraph does not count.
 
 ---
 
@@ -570,11 +571,15 @@ date: YYYY-MM
 (e.g. `US-FO-05` is the fifth story of the financial-overview feature). Stories are numbered
 within their feature, never across the product.
 
-**As a** <persona>, **I want to** <action>, **so that** <benefit>.
+**As a** <persona>, **I want to** <action>, **so that** <benefit, as the owner stated it, or `Not stated`>.
 
 **Acceptance criteria:**
 - [ ] <verifiable criterion 1>
 - [ ] <verifiable criterion 2>
+
+<!-- Criteria come from what the owner asked or from a cited source about this very subject.
+A criterion you deduce by applying another rule (a privacy mask, a limit that does not move) is
+an open question, not a criterion (writing-principles.md, Provenance). -->
 
 ---
 

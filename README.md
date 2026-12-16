@@ -35,7 +35,7 @@ Four things, and all four can be verified by opening this repository:
 | | |
 |---|---|
 | **The `manager` routing skill** | One entry point. It resolves which domain a documentation task belongs to, reads that domain's prerequisites before writing, applies the canonical template, and refuses to produce content that contradicts a rule already documented. It carries no domain knowledge of its own. |
-| **The session check** | Plugin hooks that make the method act without waiting for the model to call the skill: at session start they give the agent the project's documentation context; before the session ends they check what it changed (`lb-check`) and ask it once to close the documentation loop. |
+| **The session check** | Plugin hooks that make the method act without waiting for the model to call the skill: at session start they give the agent the project's documentation context; before the session ends they check what it changed (`lb-check`) and ask it once to close the documentation loop; code changed with no documentation only produces a notice for you. |
 | **The reference layer** | The data the skill routes on: the domain registry (`ROLES.md`), the entry and area templates, and the writing principles. Adding a domain means editing data, not writing a new persona. |
 | **The document architecture** | The two-layer `wiki/` + `llm-wiki/` pattern for product documentation, with its conventions: prefixes, canonical IDs, changelog, the flat glossary. |
 

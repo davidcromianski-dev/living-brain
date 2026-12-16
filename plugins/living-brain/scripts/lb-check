@@ -5,11 +5,15 @@
 # <base> and reports, one line per finding, where the Living Brain loop was left open:
 #
 #   LB1  an area's wiki changed but its wiki/_changes.md did not
-#   LB2  a new _changes.md entry does not say where the change came from (**Source:**)
+#   LB2  a new _changes.md entry has no line starting with **Source:**
 #   LB3  an area's wiki changed but its llm-wiki did not
 #   LB4  an area's llm-wiki changed but its wiki did not (the wiki is the source of truth)
-#   LB5  code changed but no documentation did
 #   LB6  documentation changed without the living-brain:manager skill (needs --transcript)
+#
+# and one notice, which never counts as a finding:
+#
+#   LB5  code changed but no documentation did (often right: a refactor changes no documented
+#        fact, so it only asks to check)
 #
 # Usage: lb-check [--base <ref>] [--root <dir>] [--transcript <session.jsonl>]
 #   --base        commit to compare with (default: HEAD, i.e. uncommitted changes only).
@@ -17,7 +21,7 @@
 #   --root        project root (default: the git top level of the current directory)
 #   --transcript  Claude Code session transcript, enables LB6
 #
-# Exit status: 0 no findings, 1 findings, 2 usage or environment error.
+# Exit status: 0 no findings (notices may be printed), 1 findings, 2 usage or environment error.
 
 set -u
 
@@ -33,7 +37,7 @@ while [ $# -gt 0 ]; do
     --base) base=${2:-}; shift 2 ;;
     --root) root=${2:-}; shift 2 ;;
     --transcript) transcript=${2:-}; shift 2 ;;
-    -h|--help) sed -n '2,23p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "lb-check: unknown argument: $1" >&2; exit 2 ;;
   esac
 done
@@ -110,7 +114,9 @@ list_files() {   # up to five paths, then "+N more"
 }
 
 findings=0
+notices=0
 report() { findings=$((findings + 1)); printf '%s\n' "$1"; }
+notice() { notices=$((notices + 1)); printf '%s\n' "$1"; }
 
 for area in business product technical; do
   dir="$prefix$area"
@@ -131,15 +137,15 @@ for area in business product technical; do
       added=$(cat "$file" 2>/dev/null)
     fi
     entries=$(printf '%s\n' "$added" | grep -c '^## \[' || true)
-    sources=$(printf '%s\n' "$added" | grep -c 'Source:' || true)
+    sources=$(printf '%s\n' "$added" | grep -c '^\*\*Source:\*\*' || true)
     if [ "${entries:-0}" -gt "${sources:-0}" ]; then
-      report "LB2 [$area] $file gained $entries entry(ies) but only ${sources:-0} **Source:** line(s). Name where each change came from: the owner's request, an existing document (its ID), or the code (its path)."
+      report "LB2 [$area] $file gained $entries entry(ies) but only ${sources:-0} line(s) starting with **Source:**. Give each entry its own **Source:** line, as in the changelog template: the owner's request, an existing document (its ID), or the code (its path)."
     fi
   fi
 done
 
 if [ ${#code_files[@]} -gt 0 ] && [ "$docs_changed" -eq 0 ]; then
-  report "LB5 [code] This session changed code ($(list_files "${code_files[@]}")) but no documentation. If the change alters behavior, a business rule, a schema, an API or a decision the documentation describes, update the documentation through the living-brain:manager skill. If it does not, say so in one line."
+  notice "LB5 [code] (notice) Code changed ($(list_files "${code_files[@]}")) but no documentation did. Nothing to do if the change alters no documented behavior, rule, schema, API or decision; otherwise update the documentation through the living-brain:manager skill."
 fi
 
 if [ "$docs_changed" -eq 1 ] && [ -n "$transcript" ] && [ -f "$transcript" ]; then
@@ -149,7 +155,7 @@ if [ "$docs_changed" -eq 1 ] && [ -n "$transcript" ] && [ -f "$transcript" ]; th
 fi
 
 if [ "$findings" -eq 0 ]; then
-  echo "No findings."
+  if [ "$notices" -eq 0 ]; then echo "No findings."; else echo "No blocking findings."; fi
   exit 0
 fi
 exit 1
