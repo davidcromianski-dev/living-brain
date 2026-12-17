@@ -46,7 +46,10 @@ about how the system behaves now (a rule, limit, status, error or flow), and to 
 decision from the documentation alone. Telling it to answer from the code (plugin 0.2.0) made it
 read code on questions about why; telling it to open the code only for an exact value (the first
 cut of 0.2.1) made it repeat stale documentation, because an entry that states the value looks
-like the answer.
+like the answer. Confirming every behavior statement in the code then cost about half again as
+many tokens as having no plugin, because the agent looked for the code one search at a time and
+every step rereads the whole context; so the context also asks it to search the documentation
+and the code in the same step and answer in as few steps as possible.
 
 A role is a responsibility with a default file, not the file itself. An adopting project can bind
 a role to the path it actually uses, or declare it absent, without editing the registry. That is

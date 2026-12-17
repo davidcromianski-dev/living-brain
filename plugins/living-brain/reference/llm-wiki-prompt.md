@@ -332,12 +332,12 @@ Required flow:
 
 Never load all files at once.
 
-Start from the entries. When the answer states how the system behaves now (a rule, limit,
-status, error or flow), confirm that statement in the code before answering, with a targeted
-search for the route, constant or rule involved. Entries state intended behavior: when an entry
-and the code disagree, the code is the current behavior, so answer from the code and report the
-entry that disagrees. Why something was decided, and what was rejected, come from the entries
-alone.
+Work in as few steps as you can: every step rereads the whole context. In the same step, search
+the entries and the code for the subject, then read the hits together. Entries state intended
+behavior: when the answer states how the system behaves now (a rule, limit, status, error or
+flow), it must agree with the code; if an entry and the code disagree, the code is the current
+behavior, so answer from the code and report the entry that disagrees. Why something was
+decided, and what was rejected, come from the entries alone. Answer as soon as you have both.
 
 ## When to load what
 

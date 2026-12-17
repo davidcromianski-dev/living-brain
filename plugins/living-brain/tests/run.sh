@@ -206,8 +206,8 @@ p=$(new_project hooks)
 start_json=$(printf '{"session_id":"s-1","cwd":"%s","hook_event_name":"SessionStart","source":"startup"}' "$p")
 out=$(printf '%s' "$start_json" | bash "$hook_start")
 expect_has "session-start: context" '"additionalContext":"Living Brain: this project keeps its documentation in `docs/`' "$out"
-expect_has "session-start: documentation first" "start from the documentation" "$out"
-expect_has "session-start: behavior confirmed in code" "confirm that statement in the code" "$out"
+expect_has "session-start: few steps" "as few steps as you can" "$out"
+expect_has "session-start: behavior agrees with code" "it must agree with the code" "$out"
 expect_has "session-start: why from documentation" "come from the documentation alone" "$out"
 if command -v python3 >/dev/null 2>&1; then
   printf '%s' "$out" | python3 -c 'import json,sys; json.load(sys.stdin)' 2>/dev/null && ok || ko "session-start: valid JSON" "$out"

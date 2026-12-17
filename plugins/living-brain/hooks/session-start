@@ -2,11 +2,11 @@
 # SessionStart hook. In a project that uses Living Brain it:
 #   1. records the commit the session started from, so the Stop hook can see everything the
 #      session changed, commits included;
-#   2. gives the agent a short context: where the documentation lives, to start from it, to
-#      confirm in the code any statement about current behavior (rules, limits, statuses,
-#      errors, flows) while the why of a decision comes from the documentation alone, what to
-#      do when the two disagree, and that documentation changes go through the
-#      living-brain:manager skill.
+#   2. gives the agent a short context: where the documentation lives, to search it and the
+#      code in the same step and answer in as few steps as possible (every step rereads the
+#      whole context), that a statement about current behavior must agree with the code while
+#      the why of a decision comes from the documentation alone, what to do when the two
+#      disagree, and that documentation changes go through the living-brain:manager skill.
 # Anywhere else it does nothing. LIVING_BRAIN_HOOKS=off disables it.
 
 set -u
@@ -36,7 +36,7 @@ docs=$(lb_docs_root "$root")
 where=${docs:+\`$docs/\`}
 where=${where:-the project root}
 
-context="Living Brain: this project keeps its documentation in $where (areas business/, product/, technical/ and glossary/). To answer a question, start from the documentation: open \`<area>/llm-wiki/MANIFEST.md\` and load only the entries you need. When the answer states how the system behaves now (a rule, limit, status, error or flow), confirm that statement in the code before you answer, with a targeted search for the route, constant or rule involved; if the code disagrees, answer from the code and name the entry that disagrees (or the two areas that disagree). Why something was decided, and what was rejected, come from the documentation alone. Any change to this documentation, including one that a code change makes necessary, goes through the \`living-brain:manager\` skill. Before the session ends, a check reports documentation left out of step with what the session changed."
+context="Living Brain: this project keeps its documentation in $where (areas business/, product/, technical/ and glossary/). To answer a question, work in as few steps as you can. In the same step, search \`<area>/llm-wiki/\` (the MANIFEST lists every entry) and the code for the subject, then read the hits together. When the answer states how the system behaves now (a rule, limit, status, error or flow), it must agree with the code; if they disagree, answer from the code and name the entry that disagrees (or the two areas that disagree). Why something was decided, and what was rejected, come from the documentation alone. Answer as soon as you have both; do not reread what a search already showed. Any change to this documentation, including one that a code change makes necessary, goes through the \`living-brain:manager\` skill. Before the session ends, a check reports documentation left out of step with what the session changed."
 
 printf '{"hookSpecificOutput":{"hookEventName":"SessionStart","additionalContext":"%s"}}\n' "$(lb_json_escape "$context")"
 exit 0

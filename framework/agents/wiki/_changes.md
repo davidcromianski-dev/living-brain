@@ -4,6 +4,20 @@
 
 ---
 
+## [2026-12-17] Consultation in as few steps as possible
+
+**Context:** A fifth evaluation (42 runs) measured the rule that confirms behavior statements in
+the code. It followed the code and flagged stale documentation in 15 of 15 answers, but questions
+read 52% more tokens than with no plugin: answers took 4.9 steps against 3.5, mostly finding the
+code one search at a time, and every step rereads the whole context.
+**What changed:**
+- [[00-overview]]: the session-start context asks the agent to search the documentation and the
+  code in the same step, read the hits together and answer in as few steps as possible
+**Source:** evaluation of plugin 0.2.1 (battery 5, 2026-12-17); owner's request to reduce the
+token cost before release, 2026-12-17
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
 ## [2026-12-16] Behavior statements are confirmed in the code
 
 **Context:** A fourth evaluation (48 runs) measured the first cut of plugin 0.2.1. With "open the
