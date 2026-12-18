@@ -3,8 +3,9 @@
 # changed since it started and, when the documentation loop is left open, asks the agent to
 # close it before finishing: it blocks the stop once, with the findings as the reason. The
 # next stop goes through (stop_hook_active), and the same findings never block twice, so the
-# agent can always finish by saying why a finding does not apply. A failure of the check
-# itself never blocks. Every result is logged under <git-dir>/living-brain/<session>.log.
+# agent can always finish by saying why a finding does not apply. A notice alone (LB5, code
+# changed with no documentation) never blocks: it is shown to the user once. A failure of the
+# check itself never blocks. Every result is logged under <git-dir>/living-brain/<session>.log.
 # LIVING_BRAIN_HOOKS=off disables it.
 
 set -u
@@ -38,18 +39,30 @@ set -- --root "$root" --base "$base"
 findings=$("$here/../scripts/lb-check" "$@" 2>/dev/null)
 status=$?
 
-if [ "$status" -ne 1 ]; then
-  [ "$status" -eq 0 ] && echo "$now clean" >> "$log" || echo "$now error status=$status" >> "$log"
+if [ "$status" -ne 0 ] && [ "$status" -ne 1 ]; then
+  echo "$now error status=$status" >> "$log"
+  exit 0
+fi
+codes=$(printf '%s\n' "$findings" | grep -o '^LB[0-9]' | tr '\n' ' ' | sed 's/ $//')
+if [ "$status" -eq 0 ] && [ -z "$codes" ]; then
+  echo "$now clean" >> "$log"
   exit 0
 fi
 
-codes=$(printf '%s\n' "$findings" | grep -o '^LB[0-9]' | tr '\n' ' ' | sed 's/ $//')
 fingerprint=$(printf '%s' "$findings" | cksum | cut -d ' ' -f 1)
 if [ "$fingerprint" = "$(cat "$state/$key.last" 2>/dev/null)" ]; then
   echo "$now repeat $codes" >> "$log"
   exit 0
 fi
 printf '%s\n' "$fingerprint" > "$state/$key.last"
+
+if [ "$status" -eq 0 ]; then
+  # Notices only: tell the user, do not stop the agent.
+  echo "$now notice $codes" >> "$log"
+  notes=$(printf '%s\n' "$findings" | grep '^LB[0-9]')
+  printf '{"systemMessage":"%s"}\n' "$(lb_json_escape "Living Brain: $notes")"
+  exit 0
+fi
 echo "$now block $codes" >> "$log"
 
 reason="Living Brain check before you finish. What this session changed leaves the documentation out of step:

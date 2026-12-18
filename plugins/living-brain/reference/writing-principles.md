@@ -60,6 +60,15 @@ once, so no domain restates them. Domain-specific invariants (e.g. "soft delete 
 - **No source, no fact.** What you infer - an impact on another feature, a default, a
   consequence, an edge case - is recorded as an open question (`⚠️ Open question:` in the wiki,
   `> OPEN (D-<AREA>-NN):` in llm-wiki), never as decided.
+- **A deduction is not a source.** Applying a documented rule to the new decision ("the new
+  figure is masked by the privacy toggle", "the mark changes no limit") is an inference, even
+  when the rule you applied is documented. It is an open question, or it is written as
+  "Derived from <ID>, to confirm" - never as a settled rule, consequence or acceptance
+  criterion. Only what the owner said, or what a document already states about this very
+  subject, is settled.
+- **The why comes from the owner.** A rationale, a story's "so that", or a reason for a rule is
+  written only as the owner stated it; otherwise it reads `Not stated`. Do not supply one that
+  sounds plausible.
 - **Never speak for the owner.** Do not write that the owner decided, chose, rejected, or
   prefers anything they did not say. "Discarded alternatives" lists only alternatives the owner
   or a source actually discarded; otherwise it reads `None recorded`.
@@ -71,9 +80,13 @@ once, so no domain restates them. Domain-specific invariants (e.g. "soft delete 
 ## Terms
 
 - **Look a term up before you introduce it.** Before writing a new domain term, or a
-  translation of the owner's word, search `glossary/INDEX.md` and every area's
-  `llm-wiki/MANIFEST.md`. If the term already exists with another meaning, do not reuse it:
-  raise an open question (or ask the user) and propose a distinct term.
+  translation of the owner's word, search `glossary/INDEX.md`, every area's
+  `llm-wiki/MANIFEST.md`, and the text of the documentation itself (a case-insensitive search of
+  the docs root, wiki and llm-wiki). A word the glossary never defined can still be in use.
+- **One word, one meaning.** If the term, or the word you are about to pair it with, is already
+  used with another meaning anywhere in the documentation, do not reuse it silently: name both
+  usages (document IDs) in an open question, or ask the user, and propose a distinct term.
+  This holds even when one existing document already uses the word the way you want to.
 
 ---
 
@@ -125,9 +138,13 @@ reporting it done:
 
 1. List every statement you added or changed and its source: owner request, document ID, or
    code path. A statement without a source becomes an open question or is removed.
-2. Every new term was looked up in the glossary and the MANIFESTs; collisions are raised.
-3. Every point the owner left undecided is recorded as open, not answered.
-4. Each touched area has a new `_changes.md` entry with **Source:** and **Open questions:**.
-5. Each touched area's `llm-wiki/` is synced (Prompt A); nothing in it is absent from the wiki.
-6. `${CLAUDE_PLUGIN_ROOT}/scripts/lb-check` reports no finding, or each remaining finding is
+2. Every new term was looked up in the glossary, the MANIFESTs and the documentation text;
+   collisions are raised.
+3. Nothing you deduced from an existing rule is stated as settled; every rationale and
+   "so that" is the owner's or reads `Not stated`.
+4. Every point the owner left undecided is recorded as open, not answered.
+5. Each touched area has a new `_changes.md` entry with its own **Source:** and
+   **Open questions:** lines.
+6. Each touched area's `llm-wiki/` is synced (Prompt A); nothing in it is absent from the wiki.
+7. `${CLAUDE_PLUGIN_ROOT}/scripts/lb-check` reports no finding, or each remaining finding is
    explained to the user.

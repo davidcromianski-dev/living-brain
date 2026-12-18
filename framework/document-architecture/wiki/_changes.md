@@ -4,6 +4,21 @@
 
 ---
 
+## [2026-12-16] Code without documentation is a notice; the source has its own line
+
+**Context:** The evaluation of plugin 0.2.0 (battery 3) found the request for code changed with
+no documentation firing only on a refactor with nothing to document, and one changelog entry
+that named its source inside a paragraph passed the check while the template asks for its own
+line.
+**What changed:**
+- [[02-maintenance]]: code changed with no documentation is a notice for the user, not a request
+  to the agent; the source of a changelog entry counts only on a line that starts with
+  **Source:**
+**Source:** evaluation of plugin 0.2.0 (battery 3, 2026-12-14); owner's choice of changes,
+2026-12-16
+**Open questions:** none
+**Affected documents:** [[02-maintenance]]
+
 ## [2026-12-09] Changelog entries name their source; the session check verifies the loop
 
 **Context:** Plugin 0.2.0 adds a session check that verifies, at the end of each Claude Code

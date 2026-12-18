@@ -45,8 +45,8 @@ method act without that decision. It runs only in projects that use Living Brain
 
 | Part | What it does |
 |---|---|
-| `hooks/session-start` | Records the commit the session started from and gives the agent a short context: where the documentation lives, to start lookups at `llm-wiki/MANIFEST.md`, that code wins over documentation on current behavior and a disagreement is reported, and that documentation changes go through `living-brain:manager`. |
-| `hooks/stop` | Runs `lb-check` on everything the session changed. If the loop is open, it blocks the stop once with the findings as the reason. The next stop goes through, and the same findings never block twice, so the agent can always finish by saying why a finding does not apply. |
+| `hooks/session-start` | Records the commit the session started from and gives the agent a short context: where the documentation lives, to search it and the code in the same step and answer in as few steps as possible, that a statement about current behavior (a rule, limit, status, error or flow) must agree with the code while the why of a decision comes from the documentation alone, that code wins over documentation on current behavior and a disagreement is reported, and that documentation changes go through `living-brain:manager`. |
+| `hooks/stop` | Runs `lb-check` on everything the session changed. If the loop is open, it blocks the stop once with the findings as the reason. The next stop goes through, and the same findings never block twice, so the agent can always finish by saying why a finding does not apply. A notice alone (LB5) never blocks: it is shown to the user once. |
 | `scripts/lb-check` | The check itself, usable on its own and in CI (`lb-check --base origin/main`). |
 | `hooks/run-hook.cmd` | Runs the hook scripts with bash on macOS, Linux and Windows (Git Bash). |
 
@@ -55,10 +55,10 @@ method act without that decision. It runs only in projects that use Living Brain
 | Code | Finding |
 |---|---|
 | LB1 | An area's wiki changed but its `wiki/_changes.md` did not |
-| LB2 | A new `_changes.md` entry has no **Source:** line |
+| LB2 | A new `_changes.md` entry has no line that starts with **Source:** |
 | LB3 | An area's wiki changed but its `llm-wiki/` did not |
 | LB4 | An area's `llm-wiki/` changed (other than `USAGE.md`) but its wiki did not |
-| LB5 | Code changed but no documentation did |
+| LB5 | Notice, not a finding: code changed but no documentation did. Shown to the user, never blocks, exit status 0 |
 | LB6 | Documentation changed without the `living-brain:manager` skill (from the session transcript) |
 
 It is not a publish gate: it never blocks a commit, and it runs only inside Claude Code

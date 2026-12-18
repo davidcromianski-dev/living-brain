@@ -40,6 +40,12 @@ changelog entry or llm-wiki sync, an llm-wiki change without the wiki, a changel
 its source, or code changed with no documentation at all. It asks the agent once to fix the
 finding or say why it does not apply; it does not block a commit.
 
+> ⚠️ DRAFT - Updated with plugin 0.2.1. Awaiting human review.
+
+Code changed with no documentation is the one exception: it is a notice for the user, not a
+request to the agent, because most code changes, a refactor for one, change no documented fact.
+A changelog entry's source counts only on its own line that starts with **Source:**.
+
 ---
 
 ## Invariants that can never be violated

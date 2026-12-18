@@ -4,6 +4,52 @@
 
 ---
 
+## [2026-12-17] Consultation in as few steps as possible
+
+**Context:** A fifth evaluation (42 runs) measured the rule that confirms behavior statements in
+the code. It followed the code and flagged stale documentation in 15 of 15 answers, but questions
+read 52% more tokens than with no plugin: answers took 4.9 steps against 3.5, mostly finding the
+code one search at a time, and every step rereads the whole context.
+**What changed:**
+- [[00-overview]]: the session-start context asks the agent to search the documentation and the
+  code in the same step, read the hits together and answer in as few steps as possible
+**Source:** evaluation of plugin 0.2.1 (battery 5, 2026-12-17); owner's request to reduce the
+token cost before release, 2026-12-17
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
+## [2026-12-16] Behavior statements are confirmed in the code
+
+**Context:** A fourth evaluation (48 runs) measured the first cut of plugin 0.2.1. With "open the
+code only when the answer depends on an exact value", 6 of 15 answers on planted stale
+documentation repeated the wrong rule without opening the code, against 0 of 15 with plugin
+0.2.0: the entry stated the value, so it looked like the answer.
+**What changed:**
+- [[00-overview]]: the session-start context tells the agent to start from the documentation,
+  confirm in the code any statement about how the system behaves now (a rule, limit, status,
+  error or flow), and take the why of a decision from the documentation alone
+**Source:** evaluation of the first cut of plugin 0.2.1 (battery 4, 2026-12-16); owner's request
+to adjust the rule before release, 2026-12-16
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
+## [2026-12-16] Code without documentation is a notice; documentation is read first
+
+**Context:** A third evaluation (119 runs) compared plugin 0.2.0 with plugin 0.1.1 and with no
+plugin. The request to the agent when code changed with no documentation (LB5) fired 4 times, all
+on a refactor that had nothing to document, and raised its cost 28%; on feature work the agent
+had called the `manager` on its own in 9 of 9 runs. The session-start sentence "answer from the
+code" made questions read 31% more tokens, with the same accuracy.
+**What changed:**
+- [[00-overview]]: code changed with no documentation is a notice shown to the user and never
+  stops the agent; the session-start context tells the agent to answer from the documentation
+  first and open the code only for an exact value, limit, status or error, or a subject no entry
+  covers
+**Source:** evaluation of plugin 0.2.0 (battery 3, 2026-12-14); owner's choice of changes,
+2026-12-16
+**Open questions:** none
+**Affected documents:** [[00-overview]]
+
 ## [2026-12-09] Session check added as the third part of the model
 
 **Context:** An evaluation of plugin 0.1.1 on an adopting project found that the `manager` skill
