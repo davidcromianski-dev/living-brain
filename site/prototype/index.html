@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Living Brain: protótipo de movimento</title>
+<meta name="claude:search" content="Protótipo de movimento em 3D para o site do Living Brain. A pessoa envia uma mensagem num chat, a câmera mergulha num espaço azul-marinho cheio de neurônios e o scroll faz a câmera voar entre eles enquanto um raio verde percorre os documentos lidos e para em vermelho numa contradição. Neurônios mostram o nome ao passar o mouse e abrem uma ficha ao clicar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&family=Archivo:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#050816;--sf:#0C1430;--ln:#1E2B52;--lns:#52699A;--neu:#5CD0FF;--grn:#5CF29A;--ongrn:#04140B;--red:#E2574C;--card:#EEF2F1;--ink:#E8EEEC;--mut:#8FA3A8;--cink:#16222A}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:19px/1.6 'Newsreader',Georgia,serif;overflow-x:clip}
+.sans{font-family:'Archivo',Arial,sans-serif}
+.cut-s{clip-path:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,0 100%)}
+.cut-m{clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,0 100%)}
+.cut-l{clip-path:polygon(0 0,calc(100% - 24px) 0,100% 24px,100% 100%,0 100%)}
+.cut-bl{clip-path:polygon(0 0,100% 0,100% 100%,14px 100%,0 calc(100% - 14px))}
+#track{position:relative;height:100vh}
+#stage{position:sticky;top:0;height:100vh;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+#stage.on canvas{opacity:1}
+#chat{position:absolute;left:clamp(16px,9vw,140px);top:clamp(40px,12vh,120px);width:min(600px,calc(100% - 32px));display:flex;flex-direction:column;gap:16px;transform-origin:40% 80%}
+#chat .who{margin:0;font:600 14px/1.3 'Archivo',sans-serif;color:var(--grn);display:flex;gap:10px;align-items:center}
+#chat .who i{width:10px;height:10px;border-radius:50%;background:var(--grn);box-shadow:0 0 10px var(--grn)}
+.msg{align-self:flex-end;max-width:420px;padding:14px 18px;background:var(--sf);font-size:18px;line-height:1.5}
+.field{background:var(--lns);padding:1px}
+.field>div{display:flex;align-items:center;gap:12px;padding:8px 8px 8px 18px;background:var(--sf)}
+.field span{flex:1;font-size:18px;line-height:1.4}
+button{font:700 15px/1 'Archivo',sans-serif;border:0;padding:0;background:none;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--grn);outline-offset:3px}
+.bp span{display:block;padding:15px 22px 15px 20px;background:var(--grn);color:var(--ongrn)}
+.bp:hover span{background:#8AF7B8}
+.bs span{display:block;background:var(--lns);padding:1px}
+.bs span span{padding:12px 18px;background:var(--bg);color:var(--ink)}
+.ans{padding-left:18px;border-left:2px solid var(--grn)}
+.ans p{margin:0 0 10px;font-size:18px;line-height:1.55}
+.ans .lb{font:600 13px/1.3 'Archivo',sans-serif;color:var(--grn)}
+.note{font-style:italic;font-size:16px;line-height:1.5;color:var(--mut)}
+.think{display:inline-flex;gap:10px;align-items:center;padding:12px 16px;background:var(--sf);font:600 14px 'Archivo',sans-serif;color:var(--grn)}
+.think i{width:12px;height:12px;border-radius:50%;background:var(--grn);animation:glow 1.4s ease-in-out infinite}
+@keyframes glow{0%,100%{box-shadow:0 0 4px 1px rgba(92,242,154,.4);opacity:.6}50%{box-shadow:0 0 16px 6px rgba(92,242,154,.8);opacity:1}}
+.addr{font:700 15px 'Archivo',sans-serif}
+#steps{position:absolute;right:clamp(16px,6vw,96px);bottom:clamp(64px,12vh,120px);width:min(360px,calc(100% - 32px));margin:0;padding:18px 20px;background:rgba(5,8,22,.82);list-style:none;display:none;flex-direction:column;gap:10px}
+#stage.fly #steps{display:flex}
+#steps li{padding-left:14px;border-left:2px solid var(--ln);font-size:17px;line-height:1.45;color:var(--mut);transition:color .24s,border-color .24s}
+#steps li.on{color:var(--ink);border-color:var(--grn)}
+#steps li.bad{color:var(--ink);border-color:var(--red)}
+#hint{position:absolute;left:clamp(16px,9vw,140px);bottom:clamp(64px,10vh,100px);max-width:420px;margin:0;padding:10px 14px;background:rgba(5,8,22,.82);display:none;font:500 15px/1.4 'Archivo',sans-serif;color:var(--mut)}
+#stage.fly #hint{display:block}
+#lab{position:absolute;left:0;top:0;pointer-events:none;padding:4px 9px;background:rgba(5,8,22,.85);border-left:2px solid var(--neu);font:600 13px/1.2 'Archivo',sans-serif;white-space:nowrap;opacity:0;transition:opacity .12s}
+#card{position:absolute;right:clamp(16px,8vw,130px);top:clamp(24px,14vh,140px);width:min(340px,calc(100% - 32px));padding:20px 22px 22px 24px;background:var(--card);color:var(--cink)}
+#card.conflict{border-left:5px solid var(--red)}
+#card p{margin:0 0 10px}
+#card .t{font:600 13px/1.3 'Archivo',sans-serif;color:#4A5A60;margin-bottom:4px}
+#card .n{font:700 18px/1.25 'Archivo',sans-serif}
+#card .x{font:600 14px/1.4 'Archivo',sans-serif;color:#B8322A}
+#card .s{font-style:italic;font-size:15px;color:#4A5A60;margin:0}
+#card .close{position:absolute;right:30px;top:12px;width:44px;height:44px;font-size:22px;color:#4A5A60}
+#flash{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 50%,rgba(226,87,76,.0),rgba(226,87,76,0));transition:background .4s}
+#hud{position:fixed;left:16px;bottom:12px;z-index:5;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font:500 13px/1.3 'Archivo',sans-serif;color:var(--mut)}
+#hud label{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+#hud input{width:18px;height:18px;accent-color:var(--grn)}
+#hud .bs span span{padding:10px 14px}
+#docs{position:fixed;right:16px;bottom:12px;z-index:5;max-width:300px;font:500 14px/1.3 'Archivo',sans-serif}
+#docs summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--mut);justify-content:flex-end}
+#docs ul{list-style:none;margin:0;padding:12px 14px;background:var(--sf);max-height:50vh;overflow:auto;display:grid;gap:2px}
+#docs li button{font:500 14px/1.3 'Archivo',sans-serif;padding:8px 4px;text-align:left;width:100%;color:var(--ink)}
+#end{position:relative;min-height:70vh;background:#000;clip-path:polygon(0 60px,100% 0,100% 100%,0 100%);margin-top:-60px;padding:140px clamp(16px,9vw,140px) 120px}
+#end h2{margin:0 0 16px 22vw;max-width:640px;font:600 clamp(32px,4vw,48px)/1.08 'Newsreader',serif}
+#end p{margin:0 0 0 22vw;max-width:560px}
+#nogl{position:absolute;left:clamp(16px,9vw,140px);bottom:20vh;max-width:520px;display:none}
+@media (max-width:700px){#end h2,#end p{margin-left:0}#steps{left:16px;right:16px;bottom:96px;width:auto}#card{left:16px;right:16px;width:auto;top:auto;bottom:90px}}
+@media (prefers-reduced-motion: reduce){.think i{animation:none;box-shadow:0 0 10px 3px rgba(92,242,154,.6)}canvas{transition:none}}
+.rm .think i{animation:none;box-shadow:0 0 10px 3px rgba(92,242,154,.6)}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div id="track">
+  <div id="stage">
+    <canvas id="c" aria-hidden="true"></canvas>
+    <div id="flash"></div>
+    <section id="chat" aria-live="polite"></section>
+    <p id="hint">Role a página para navegar entre os neurônios. Passe o mouse para ver o nome; clique para abrir a ficha.</p>
+    <ol id="steps" class="cut-m" aria-live="polite">
+      <li>Área identificada: negócio.</li>
+      <li>Lendo <span class="addr">INDEX.md</span>, a entrada da área.</li>
+      <li>Lendo <span class="addr">MANIFEST.md</span>, o índice que a IA carrega primeiro.</li>
+      <li>Contradição em <span class="addr">BR-cancelamento-24h</span>. Nada foi escrito.</li>
+    </ol>
+    <div id="lab"></div>
+    <div id="card" class="cut-l" hidden role="dialog" aria-label="Ficha do documento"></div>
+    <p id="nogl" class="note">Este navegador não abriu o WebGL. No site, aqui entra a versão estática da rede, com os mesmos documentos clicáveis.</p>
+  </div>
+</div>
+<section id="end">
+  <h2>Daqui o site segue fora do 3D</h2>
+  <p>As seções continuam em azul-marinho e preto: as duas camadas, os hooks, as fontes, a instalação. Fim do protótipo da etapa 6.</p>
+</section>
+<div id="hud">
+  <span>Protótipo da etapa 6. Cena e textos de exemplo.</span>
+  <button type="button" class="bs" id="reset"><span class="cut-s"><span class="cut-s">Reiniciar</span></span></button>
+  <label><input type="checkbox" id="rmx"> Simular movimento reduzido</label>
+</div>
+<details id="docs"><summary>Documentos na cena</summary><ul id="doclist"></ul></details>
+
+<script type="module">
+import * as THREE from 'three';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+{
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), track = $('#track'), chat = $('#chat'), card = $('#card'), lab = $('#lab'), steps = [...document.querySelectorAll('#steps li')];
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let rm = mq.matches; $('#rmx').checked = rm;
+const setRM = v => { rm = v; document.body.classList.toggle('rm', v); };
+setRM(rm);
+$('#rmx').addEventListener('change', e => setRM(e.target.checked));
+
+const C = { bg: 0x050816, neu: 0x5CD0FF, grn: 0x5CF29A, red: 0xE2574C, star: 0xCFE3FF };
+let seed = 11;
+const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+const rr = (a, b) => a + (b - a) * rnd();
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const bez = (x1, y1, x2, y2) => t => { // cubic-bezier easing, solved by bisection
+  let lo = 0, hi = 1, u = t;
+  for (let i = 0; i < 24; i++) { u = (lo + hi) / 2; const x = 3*(1-u)**2*u*x1 + 3*(1-u)*u*u*x2 + u**3; if (x < t) lo = u; else hi = u; }
+  return 3*(1-u)**2*u*y1 + 3*(1-u)*u*u*y2 + u**3;
+};
+const eDive = bez(.7, 0, .2, 1), eSettle = bez(.2, .7, .1, 1);
+
+const DOCS = {
+  'Seu pedido': { t: 'Pedido', x: 'Quero que o cliente possa cancelar o pedido em até 7 dias.', s: 'Mensagem enviada no chat' },
+  'INDEX.md': { t: 'Entrada da área de negócio', x: 'Diz o que a área cobre e onde está cada assunto.', s: 'negocio/wiki/INDEX.md' },
+  'MANIFEST.md': { t: 'Índice da llm-wiki de negócio', x: 'É o primeiro arquivo que a IA carrega. Aponta as fichas sobre cancelamento.', s: 'negocio/llm-wiki/MANIFEST.md' },
+  'BR-cancelamento-24h': { t: 'Regra de negócio', x: 'O cliente pode cancelar o pedido em até 24 horas depois da compra.', c: 'Conflito: o pedido pede 7 dias.', s: 'negocio/wiki/cancelamento.md' }
+};
+const FILL = ['BR-reembolso','BR-frete-gratis','BR-estoque-reserva','BR-cupom-unico','ENT-pedido','ENT-cliente','ENT-pagamento','ENT-produto','FEAT-checkout','FEAT-carrinho','FEAT-rastreio','FEAT-avaliacoes','ADR-postgres','ADR-filas','ADR-cache','API-pedidos','API-pagamentos','PERSONA-cliente','PERSONA-lojista','FLOW-devolucao','FLOW-compra','GLOSSARY.md','ROADMAP.md','US-cancelar-pedido','US-trocar-endereco','SCHEMA-pedidos','ENT-endereco','BR-prazo-entrega','FEAT-notificacoes','ADR-autenticacao','STACK.md','FLOW-pagamento'];
+const typeOf = n => ({BR:'Regra de negócio',ENT:'Entidade',FEAT:'Funcionalidade',ADR:'Decisão de arquitetura',API:'API REST',PERSONA:'Persona',FLOW:'Fluxo',US:'História de usuário',SCHEMA:'Modelo de dados'})[n.split('-')[0]] || 'Documento';
+
+// ---------- renderer ----------
+const canvas = $('#c');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); }
+catch (e) { $('#nogl').style.display = 'block'; }
+if (renderer) {
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(C.bg);
+scene.fog = new THREE.FogExp2(C.bg, 0.017);
+const cam = new THREE.PerspectiveCamera(60, 1, 0.1, 600);
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, cam));
+const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.75, 0.45, 0.22);
+composer.addPass(bloom);
+composer.addPass(new OutputPass());
+
+const glowTex = (() => { const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d'); const r = g.createRadialGradient(32,32,0,32,32,32); r.addColorStop(0,'rgba(255,255,255,1)'); r.addColorStop(.25,'rgba(255,255,255,.55)'); r.addColorStop(1,'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0,0,64,64); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t; })();
+
+// stars and faint nebula
+{
+  const n = 2600, p = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) { p[i*3] = rr(-140,140); p[i*3+1] = rr(-90,90); p[i*3+2] = rr(-320,60); }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ map: glowTex, color: C.star, size: .7, transparent: true, opacity: .8, depthWrite: false, fog: false, blending: THREE.AdditiveBlending })));
+  for (const [x,y,z,s,col] of [[-60,20,-140,180,0x0E2A5C],[70,-30,-230,220,0x0B3A55],[10,40,-60,140,0x0E2250]]) {
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: col, transparent: true, opacity: .16, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+    sp.position.set(x,y,z); sp.scale.set(s,s,1); scene.add(sp);
+  }
+}
+
+// soma shader: fresnel rim, manual fog
+const somaMat = (col, op) => new THREE.ShaderMaterial({
+  uniforms: { uC: { value: new THREE.Color(col) }, uO: { value: op }, uF: { value: 0.017 } },
+  vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vD; void main(){ vec4 mv = modelViewMatrix*vec4(position,1.0); vN = normalize(normalMatrix*normal); vV = normalize(-mv.xyz); vD = -mv.z; gl_Position = projectionMatrix*mv; }',
+  fragmentShader: 'uniform vec3 uC; uniform float uO; uniform float uF; varying vec3 vN; varying vec3 vV; varying float vD; void main(){ float f = pow(1.0-abs(dot(vN,vV)),2.0); float fog = exp(-uF*uF*vD*vD); vec3 c = uC*(0.08+1.1*f); gl_FragColor = vec4(c*fog, (0.25+f)*uO*fog); }',
+  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
+});
+
+const neurons = [], hits = [];
+const tipMat = new THREE.PointsMaterial({ map: glowTex, color: 0xBFF0FF, size: .6, transparent: true, opacity: .35, depthWrite: false, blending: THREE.AdditiveBlending });
+const tipMatLit = tipMat.clone(); tipMatLit.opacity = .7;
+const dendMat = new THREE.MeshBasicMaterial({ color: C.neu, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending });
+const dendMatLit = new THREE.MeshBasicMaterial({ color: C.neu, transparent: true, opacity: .5, depthWrite: false, blending: THREE.AdditiveBlending });
+const hitGeo = new THREE.SphereGeometry(2.4, 8, 6), hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+function dendrites(origin, s) {
+  const geos = [], tp = [];
+  const grow = (start, dir, len, rad, depth) => {
+    const pts = [start.clone()]; let p = start.clone(), d = dir.clone();
+    const n = 4;
+    for (let i = 0; i < n; i++) {
+      d.add(new THREE.Vector3(rr(-.45,.45), rr(-.45,.45), rr(-.45,.45))).normalize();
+      p = p.clone().addScaledVector(d, len / n); pts.push(p);
+    }
+    geos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 8, rad, 4, false));
+    if (depth > 0) { const k = 1 + (rnd() < .6 ? 1 : 0); for (let i = 0; i < k; i++) grow(p, d.clone().add(new THREE.Vector3(rr(-.8,.8), rr(-.8,.8), rr(-.8,.8))).normalize(), len * rr(.5,.72), rad * .62, depth - 1); }
+    else tp.push(p.x, p.y, p.z);
+  };
+  const m = 6 + Math.floor(rnd() * 3);
+  for (let i = 0; i < m; i++) { const d = new THREE.Vector3(rr(-1,1), rr(-1,1), rr(-1,1)).normalize(); grow(origin.clone().addScaledVector(d, s * .9), d, rr(4,7.5) * s, .085 * s, 2); }
+  return [mergeGeometries(geos), tp];
+}
+
+function addNeuron(name, pos, s, key) {
+  const g = new THREE.Group(); g.position.copy(pos);
+  const [dg, tp] = dendrites(new THREE.Vector3(), s);
+  const dm = new THREE.Mesh(dg, name === 'BR-cancelamento-24h' ? dendMatLit.clone() : key ? dendMatLit : dendMat); g.add(dm);
+  const tg = new THREE.BufferGeometry(); tg.setAttribute('position', new THREE.Float32BufferAttribute(tp, 3));
+  g.add(new THREE.Points(tg, key ? tipMatLit : tipMat));
+  const sm = somaMat(C.neu, key ? 1 : .6);
+  const soma = new THREE.Mesh(new THREE.IcosahedronGeometry(1.25 * s, 3), sm); soma.scale.set(1, .82, .9); g.add(soma);
+  const nuc = new THREE.Mesh(new THREE.SphereGeometry(.42 * s, 16, 12), new THREE.MeshBasicMaterial({ color: key ? 0xffffff : 0xBFF0FF, transparent: true, opacity: key ? 1 : .65 })); g.add(nuc);
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.neu, transparent: true, opacity: key ? .22 : .07, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(6 * s, 6 * s, 1); g.add(halo);
+  const hit = new THREE.Mesh(hitGeo, hitMat); hit.scale.setScalar(s); hit.userData.name = name; g.add(hit); hits.push(hit);
+  g.rotation.set(rr(0,6.28), rr(0,6.28), rr(0,6.28));
+  scene.add(g);
+  const n = { name, g, dm, soma, sm, nuc, halo, pos: pos.clone(), key: !!key, area: name.startsWith('BR-') };
+  neurons.push(n); return n;
+}
+
+// key path
+const KEY = {
+  o: new THREE.Vector3(-3.5, -1.2, -6),
+  i: new THREE.Vector3(5.5, 2.4, -58),
+  m: new THREE.Vector3(-6.5, 3.2, -112),
+  b: new THREE.Vector3(3.2, -1.8, -172)
+};
+const origin = (() => {
+  const g = new THREE.Group(); g.position.copy(KEY.o);
+  const core = new THREE.Mesh(new THREE.SphereGeometry(.45, 16, 12), new THREE.MeshBasicMaterial({ color: 0xF2FFF7 }));
+  const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.grn, transparent: true, opacity: .9, depthWrite: false, blending: THREE.AdditiveBlending }));
+  halo.scale.set(3, 3, 1); g.add(core, halo);
+  const hit = new THREE.Mesh(hitGeo, hitMat); hit.userData.name = 'Seu pedido'; g.add(hit); hits.push(hit);
+  scene.add(g); return { g, halo };
+})();
+const nI = addNeuron('INDEX.md', KEY.i, 1.15, true);
+const nM = addNeuron('MANIFEST.md', KEY.m, 1.15, true);
+const nB = addNeuron('BR-cancelamento-24h', KEY.b, 1.3, true);
+const redHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.red, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+redHalo.scale.set(12, 12, 1); redHalo.position.copy(KEY.b); scene.add(redHalo);
+
+// filler neurons: a tunnel around the flight path, some close to the edges
+for (let i = 0; i < FILL.length; i++) {
+  const z = rr(-215, 12), a = rr(0, Math.PI * 2), r = i % 3 === 0 ? rr(6, 10) : rr(10, 26);
+  addNeuron(FILL[i], new THREE.Vector3(Math.cos(a) * r * 1.4, Math.sin(a) * r * .9, z), rr(.75, 1.15), false);
+}
+
+// axons
+const curveBetween = (a, b, wob) => {
+  const pts = [a.clone()];
+  for (let i = 1; i < 5; i++) { const t = i / 5; pts.push(a.clone().lerp(b, t).add(new THREE.Vector3(rr(-wob,wob), rr(-wob,wob), rr(-wob*.6,wob*.6)))); }
+  pts.push(b.clone()); return new THREE.CatmullRomCurve3(pts);
+};
+{
+  const geos = [];
+  const all = neurons.map(n => n.pos);
+  for (const n of neurons) {
+    const near = all.filter(p => p !== n.pos).sort((p, q) => p.distanceTo(n.pos) - q.distanceTo(n.pos)).slice(0, 2);
+    for (const q of near) if (q.distanceTo(n.pos) < 55) geos.push(new THREE.TubeGeometry(curveBetween(n.pos, q, 5), 40, .07, 4, false));
+  }
+  scene.add(new THREE.Mesh(mergeGeometries(geos), new THREE.MeshBasicMaterial({ color: C.neu, transparent: true, opacity: .1, depthWrite: false, blending: THREE.AdditiveBlending })));
+}
+
+// the read path: three axons, a lit trail that grows, and the lightning
+const segs = [[KEY.o, KEY.i], [KEY.i, KEY.m], [KEY.m, KEY.b]].map(([a, b], k) => {
+  const curve = curveBetween(a, b, 6);
+  const base = new THREE.Mesh(new THREE.TubeGeometry(curve, 160, .1, 5, false), new THREE.MeshBasicMaterial({ color: C.neu, transparent: true, opacity: .2, depthWrite: false, blending: THREE.AdditiveBlending }));
+  const tg = new THREE.TubeGeometry(curve, 160, .16, 5, false);
+  const trail = new THREE.Mesh(tg, new THREE.MeshBasicMaterial({ color: C.grn, transparent: true, opacity: .3, depthWrite: false, blending: THREE.AdditiveBlending }));
+  tg.setDrawRange(0, 0);
+  scene.add(base, trail);
+  return { curve, trail, total: tg.index.count, end: k === 2 ? .9 : 1 };
+});
+const NB = 70;
+const boltGeo = [0, 1, 2].map(() => { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(NB * 3), 3)); return g; });
+const bolts = [
+  new THREE.Line(boltGeo[0], new THREE.LineBasicMaterial({ color: C.grn, transparent: true, opacity: 1, blending: THREE.AdditiveBlending, depthWrite: false })),
+  new THREE.Line(boltGeo[1], new THREE.LineBasicMaterial({ color: C.grn, transparent: true, opacity: .7, blending: THREE.AdditiveBlending, depthWrite: false })),
+  new THREE.Line(boltGeo[2], new THREE.LineBasicMaterial({ color: 0xF2FFF7, transparent: true, opacity: .95, blending: THREE.AdditiveBlending, depthWrite: false }))
+];
+bolts.forEach(b => { b.frustumCulled = false; scene.add(b); });
+const head = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.grn, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+head.scale.set(4.5, 4.5, 1); scene.add(head);
+const stopMark = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex, color: C.red, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+stopMark.scale.set(3, 3, 1); scene.add(stopMark);
+
+const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0);
+function drawBolt(seg, t0, t1, jit, still) {
+  for (let L = 0; L < 3; L++) {
+    const arr = boltGeo[L].attributes.position.array;
+    const j = L === 2 ? jit * .35 : jit * (L ? 1.3 : 1);
+    for (let i = 0; i < NB; i++) {
+      const t = t0 + (t1 - t0) * (i / (NB - 1));
+      seg.curve.getPointAt(clamp(t), tmpA);
+      const edge = i === 0 || i === NB - 1;
+      const r = edge ? 0 : (still ? Math.sin(i * 12.9898 + L * 4.1) : (rnd() * 2 - 1)) * j;
+      const r2 = edge ? 0 : (still ? Math.cos(i * 78.233 + L * 2.7) : (rnd() * 2 - 1)) * j;
+      arr[i*3] = tmpA.x + r; arr[i*3+1] = tmpA.y + r2; arr[i*3+2] = tmpA.z + (still ? 0 : (rnd() - .5) * j * .5);
+    }
+    boltGeo[L].attributes.position.needsUpdate = true;
+  }
+}
+
+// ---------- state ----------
+let state = 'chat', t0 = 0, uStart = 0, prog = 0, shown = -1, retT = 0;
+const CAM0 = new THREE.Vector3(0, 0, 26), CAMS = new THREE.Vector3(0, 0, 8), CAME = new THREE.Vector3(1, -.8, -156);
+cam.position.copy(CAM0);
+
+const chatHTML = {
+  ready: `<p class="who"><i></i>Living Brain ativo</p>
+    <div class="field cut-m"><div class="cut-m"><span>Quero que o cliente possa cancelar o pedido em até 7 dias.</span><button type="button" class="bp" id="send"><span class="cut-s">Enviar</span></button></div></div>
+    <p class="note" style="margin:0">Etapa 6: o protótipo começa no beat 4, com o Living Brain ligado. Envie com o botão ou Enter.</p>`,
+  sent: `<p class="who"><i></i>Living Brain ativo</p><div class="msg cut-bl">Quero que o cliente possa cancelar o pedido em até 7 dias.</div>`,
+};
+function renderChat(kind) {
+  if (kind === 'ready') { chat.innerHTML = chatHTML.ready; $('#send').addEventListener('click', send); }
+  if (kind === 'think') chat.innerHTML = chatHTML.sent + `<div><span class="think cut-s"><i></i>Respondendo com base em 3 documentos lidos</span></div>`;
+  if (kind === 'answer') chat.innerHTML = chatHTML.sent + `<div class="ans"><p class="lb">Living Brain</p>
+    <p>Esse pedido contradiz a regra <span class="addr">BR-cancelamento-24h</span>, que limita o cancelamento a 24 horas depois da compra.</p>
+    <p>Antes de escrever, preciso saber: a regra de 24 horas deixa de valer, ou os 7 dias valem só para algum caso?</p>
+    <p>Nada foi escrito ainda.</p><p class="note">Fonte: negocio/wiki/cancelamento.md</p></div>`;
+}
+renderChat('ready');
+addEventListener('keydown', e => { if (e.key === 'Enter' && state === 'chat' && !e.target.closest('button,summary,input')) send(); if (e.key === 'Escape') closeCard(); });
+
+function send() {
+  if (state !== 'chat') return;
+  renderChat('sent');
+  stage.classList.add('on');
+  state = 'dive'; t0 = performance.now();
+  if (rm) { chat.style.opacity = 0; chat.style.transform = ''; startUniverse(); }
+}
+function startUniverse() {
+  state = 'fly'; chat.style.visibility = 'hidden';
+  stage.classList.add('fly');
+  track.style.height = '800vh';
+  uStart = scrollY;
+}
+function reset() {
+  scrollTo(0, 0); track.style.height = '100vh';
+  state = 'chat'; prog = 0; shown = -1;
+  stage.classList.remove('on', 'fly');
+  chat.style.cssText = ''; renderChat('ready');
+  steps.forEach(s => s.className = ''); closeCard();
+  cam.position.copy(CAM0); cam.fov = 60; cam.updateProjectionMatrix();
+}
+$('#reset').addEventListener('click', reset);
+
+// ---------- hover and click ----------
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let hoverName = null;
+canvas.style.pointerEvents = 'auto';
+stage.addEventListener('pointermove', e => {
+  if (state !== 'fly') { lab.style.opacity = 0; return; }
+  const r = stage.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, cam);
+  const h = ray.intersectObjects(hits, false)[0];
+  hoverName = h && h.distance < 120 ? h.object.userData.name : null;
+  stage.style.cursor = hoverName ? 'pointer' : '';
+  if (hoverName) { lab.textContent = hoverName; lab.style.transform = `translate(${e.clientX - r.left + 18}px, ${e.clientY - r.top - 12}px)`; lab.style.opacity = 1; }
+  else lab.style.opacity = 0;
+});
+stage.addEventListener('click', e => { if (state === 'fly' && hoverName && !e.target.closest('#card,#chat')) openCard(hoverName); });
+function esc(s) { return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function openCard(name) {
+  const d = DOCS[name] || { t: typeOf(name), x: 'Documento de exemplo do produto. Não foi lido neste pedido.', s: 'Exemplo' };
+  card.className = 'cut-l' + (d.c && prog > .9 ? ' conflict' : '');
+  card.innerHTML = `<button type="button" class="close" aria-label="Fechar ficha">×</button><p class="t">${esc(d.t)}</p><p class="n">${esc(name)}</p><p>${esc(d.x)}</p>${d.c && prog > .9 ? `<p class="x">${esc(d.c)}</p>` : ''}<p class="s">Fonte: ${esc(d.s)}</p>`;
+  card.hidden = false; card.querySelector('.close').addEventListener('click', closeCard); card.querySelector('.close').focus();
+}
+function closeCard() { card.hidden = true; }
+$('#doclist').innerHTML = ['Seu pedido', 'INDEX.md', 'MANIFEST.md', 'BR-cancelamento-24h', ...FILL].map(n => `<li><button type="button" data-n="${esc(n)}">${esc(n)}</button></li>`).join('');
+$('#doclist').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openCard(b.dataset.n); });
+
+// ---------- frame ----------
+function size() {
+  const w = stage.clientWidth, h = stage.clientHeight;
+  renderer.setSize(w, h, false); composer.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix();
+}
+new ResizeObserver(size).observe(stage); size();
+
+let lastJit = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const tm = now / 1000;
+  if (state === 'dive') {
+    const k = clamp((now - t0) / 1200), e = eDive(k);
+    chat.style.transform = `scale(${1 + e * 3.2})`; chat.style.opacity = String(1 - clamp(k * 1.6));
+    cam.position.lerpVectors(CAM0, CAMS, e);
+    if (k >= 1) startUniverse();
+  }
+  if (state === 'fly') {
+    const range = Math.max(1, document.documentElement.scrollHeight - innerHeight - uStart - innerHeight * .7);
+    let p = clamp((scrollY - uStart) / range);
+    if (rm) p = Math.round(p * 4) / 4;
+    prog += (p - prog) * (rm ? 1 : .08);
+    const e = prog;
+    cam.position.lerpVectors(CAMS, CAME, e);
+    cam.position.x += Math.sin(e * 9) * 3.2; cam.position.y += Math.cos(e * 7) * 1.8;
+    const look = new THREE.Vector3(Math.sin(e * 9 + .6) * 2, Math.cos(e * 7 + .6) * 1.2, cam.position.z - 30);
+    look.lerp(KEY.b, clamp((e - .8) / .15));
+    cam.lookAt(look);
+    // lightning head along the three segments
+    const h = clamp((prog - .04) / .84) * 2.9;
+    let stepNow = prog > .02 ? 0 : -1;
+    if (h >= 1) stepNow = 1;
+    if (h >= 2) stepNow = 2;
+    segs.forEach((s, k) => {
+      const local = clamp(h - k, 0, s.end);
+      s.trail.geometry.setDrawRange(0, Math.floor(s.total * local / 6) * 6);
+    });
+    const k = Math.min(2, Math.floor(h)), local = clamp(h - k, 0, segs[k].end);
+    const active = h > 0 && local > 0 && !(k === 2 && local >= segs[2].end);
+    if (active) {
+      if (rm || now - lastJit > 55) { drawBolt(segs[k], Math.max(0, local - .45), local, .7, rm); lastJit = now; }
+      segs[k].curve.getPointAt(local, tmpB); head.position.copy(tmpB); head.material.opacity = .7;
+      bolts.forEach(b => b.visible = true);
+    } else { bolts.forEach(b => b.visible = false); head.material.opacity = 0; }
+    const stopped = h >= 2 + segs[2].end - .001;
+    if (stopped) {
+      segs[2].curve.getPointAt(segs[2].end, tmpB); stopMark.position.copy(tmpB);
+      const fl = rm ? .9 : .65 + .3 * Math.sin(tm * 5); // about 0.8 cycles per second
+      stopMark.material.opacity = fl; redHalo.material.opacity = .42 * fl;
+      stepNow = 3;
+    } else { stopMark.material.opacity = 0; redHalo.material.opacity = 0; }
+    nI.sm.uniforms.uC.value.set(h > .98 ? C.grn : C.neu);
+    nM.sm.uniforms.uC.value.set(h > 1.98 ? C.grn : C.neu);
+    nB.sm.uniforms.uC.value.set(stopped ? C.red : C.neu);
+    nB.dm.material.color.set(stopped ? C.red : C.neu); nB.halo.material.color.set(stopped ? C.red : C.neu);
+    // the business area lights up first
+    const areaOn = prog > .015 ? 1 : 0;
+    for (const n of neurons) if (n.area && !n.key) { n.halo.material.opacity = .07 + .12 * areaOn; n.sm.uniforms.uO.value = .6 + .4 * areaOn; }
+    if (stepNow !== shown) { shown = stepNow; steps.forEach((s, i) => s.className = i <= shown ? (i === 3 ? 'bad' : 'on') : ''); }
+    if (prog > .985 && p >= 1) { state = 'return'; t0 = now; retT = cam.position.clone(); closeCard(); lab.style.opacity = 0; if (rm) finishReturn(); }
+  }
+  if (state === 'return') {
+    const k = clamp((now - t0) / 800), e = eDive(k);
+    cam.position.set(retT.x * (1 - e), retT.y * (1 - e), retT.z + (CAM0.z + 20 - retT.z) * e);
+    cam.lookAt(0, 0, cam.position.z - 30);
+    cam.fov = 60 + Math.sin(k * Math.PI) * 55; cam.updateProjectionMatrix();
+    bloom.strength = .75 + Math.sin(k * Math.PI) * .8;
+    if (k >= 1) finishReturn();
+  }
+  origin.halo.material.opacity = state === 'fly' ? .9 : .5;
+  composer.render();
+}
+function finishReturn() {
+  state = 'answer'; cam.fov = 60; cam.updateProjectionMatrix(); bloom.strength = .75;
+  stage.classList.remove('fly'); steps.forEach(s => s.className = '');
+  chat.style.cssText = 'visibility:visible;opacity:0;transform:translateY(16px)';
+  renderChat('think');
+  const t = performance.now();
+  const fade = now => { const k = clamp((now - t) / 480), e = eSettle(k); chat.style.opacity = String(rm ? 1 : e); chat.style.transform = `translateY(${rm ? 0 : 16 * (1 - e)}px)`; if (k < 1 && !rm) requestAnimationFrame(fade); };
+  requestAnimationFrame(fade);
+  setTimeout(() => { if (state === 'answer') renderChat('answer'); }, rm ? 300 : 2000);
+}
+requestAnimationFrame(frame);
+}
+}
+</script>
+</body>
+</html>

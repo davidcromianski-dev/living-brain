@@ -12,7 +12,10 @@ This repository documents the **Living Brain**, a software development method ce
 
 The rule is: **files → English only; responses → user's language.**
 
-**One registered exception:** `docs/` holds the project's public website, served by GitHub Pages, and is written in Brazilian Portuguese because its audience is Portuguese-speaking evaluators. Code and comments inside it stay in English. The exception covers `docs/` and nothing else.
+**Registered exceptions:** the project's public website is written in Brazilian Portuguese because its audience is Portuguese-speaking evaluators. Code and comments stay in English. The exceptions cover exactly these places and nothing else:
+
+- `docs/` - the current website, served by GitHub Pages until the redesign replaces it.
+- `site/` - the redesigned website: its visitor-facing copy and interface text (in `site/src/`, `site/public/` and `site/prototype/`). The redesign's planning documents at the top of `site/` (`BRIEF.md`, `DESIGN.md`, `tokens.json` and the others) stay in English.
 
 ---
 
@@ -26,12 +29,13 @@ Pages marked with `> ⚠️ DRAFT` are awaiting human review. Do not treat that 
 
 ## What this repository contains
 
-Three parts, and no application source code - everything here is documentation, except the plugin's session check (bash scripts) and its tests.
+Four parts, and no application source code - everything here is documentation, except the plugin's session check (bash scripts) and its tests, and the website code in `docs/` and `site/`.
 
 | Directory         | Contents                                                                                                       |
 |-------------------| -------------------------------------------------------------------------------------------------------------- |
 | `framework/`      | Definition of the Living Brain method: foundations, pipeline, agents, document architecture                     |
-| `docs/`           | The public website (GitHub Pages), in Brazilian Portuguese - see the language exception above |
+| `docs/`           | The public website (GitHub Pages), in Brazilian Portuguese - see the language exceptions above |
+| `site/`           | The website redesign: planning documents in English (`BRIEF.md` to `BUILD-PLAN.md`), the motion prototype, and later the new site's source; its copy is in Brazilian Portuguese - see the language exceptions above |
 | `plugins/living-brain/` | The Living Brain plugin: one thin routing skill (`manager`), a reference layer (`reference/ROLES.md`, `entry-templates.md`, `area-templates.md`, `writing-principles.md`, `documentation-architecture.md`, `llm-wiki-prompt.md`), and a session check (`hooks/`, `scripts/lb-check`, tested by `tests/run.sh`). Distributed via the marketplace at `.claude-plugin/marketplace.json`; loads as `living-brain:manager`. For in-repo development load with `claude --plugin-dir ./plugins/living-brain` |
 
 ---
@@ -84,4 +88,4 @@ A consuming project's areas add the `llm-wiki/` layer derived from `wiki/`. That
 2. **Mark drafts** - content not reviewed by the author carries the `> ⚠️ DRAFT` banner
 3. **Record changes** - every change in `wiki/` goes into `<area>/wiki/_changes.md`
 4. **Incremental** - do not create structures for content that does not yet exist
-5. **English only** - all written content must be in American English, with the exception registered above
+5. **English only** - all written content must be in American English, with the exceptions registered above
